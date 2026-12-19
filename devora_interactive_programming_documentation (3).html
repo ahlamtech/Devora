@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="overflow-x-hidden">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devora | Interactive Programming Documentation</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: IBM Plex Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            DEFAULT: '#0f766e',
+                            hover: '#115e59',
+                            light: '#f0fdfa',
+                            dark: '#0d9488'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            line-height: 1.65;
+            letter-spacing: -0.005em;
+            overflow-x: hidden;
+            width: 100%;
+        }
+        /* Subtle scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Hide scrollbar on language navigation strip */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Toast notification animation */
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(10px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(10px); }
+        }
+        .toast-anim {
+            animation: fadeInOut 2.5s ease-in-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-full mx-auto px-3 sm:px-6">
+            <div class="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
+                
+                <!-- Brand Logo & Mobile Menu Toggle -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none" aria-label="Open navigation menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <a href="#" onclick="event.preventDefault(); selectLanguage('html', 0)" class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-md bg-teal-700 dark:bg-teal-600 text-white flex items-center justify-center font-mono font-semibold text-xs sm:text-sm border border-teal-800/20">
+                            &lt;/&gt;
+                        </div>
+                        <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">Dev<span class="text-teal-700 dark:text-teal-400">ora</span></span>
+                    </a>
+                </div>
+
+                <!-- Global Search & Theme Toggle -->
+                <div class="flex items-center gap-1.5 sm:gap-3 flex-1 justify-end max-w-md">
+                    <!-- Instant Search -->
+                    <div class="relative flex-1 max-w-[160px] sm:max-w-[260px] lg:max-w-[320px]">
+                        <input type="text" id="searchInput" placeholder="Search..." 
+                               class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm rounded-md py-1.5 pl-8 pr-2.5 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600 dark:text-white placeholder-slate-400 transition-all">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 absolute left-2.5 top-2 sm:top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <!-- Search Results Dropdown -->
+                        <div id="searchResults" class="hidden fixed sm:absolute left-3 right-3 sm:left-0 sm:right-0 top-14 sm:top-auto sm:mt-1.5 bg-white dark:bg-slate-900 rounded-md shadow-lg border border-slate-200 dark:border-slate-700 max-h-72 overflow-y-auto z-50"></div>
+                    </div>
+
+                    <!-- Developer Utilities Button -->
+                    <button id="openDevToolsBtn" class="inline-flex items-center justify-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-md bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold transition-colors shrink-0" title="Open Developer Utilities" aria-label="Open Developer Utilities">
+                        <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <span class="hidden md:inline">Dev Tools</span>
+                    </button>
+
+                    <!-- Light / Dark Mode Toggle -->
+                    <button id="themeToggle" class="p-2 rounded-md bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shrink-0" title="Toggle theme" aria-label="Toggle theme">
+                        <!-- Sun Icon -->
+                        <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <!-- Moon Icon -->
+                        <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Horizontal Language Navigation Strip -->
+        <div class="bg-slate-900 dark:bg-slate-950 border-t border-slate-800 relative">
+            <div class="max-w-full mx-auto px-2 sm:px-4 flex items-center gap-1">
+                <!-- Left Scroll Arrow -->
+                <button id="langScrollLeft" class="p-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 transition-colors shrink-0 focus:outline-none" aria-label="Scroll languages left" title="Scroll left">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <nav class="flex-1 flex items-center gap-1 py-1.5 overflow-x-auto no-scrollbar scroll-smooth" id="langTabs" aria-label="Programming languages">
+                    <!-- Populated dynamically via JS -->
+                </nav>
+                <!-- Right Scroll Arrow -->
+                <button id="langScrollRight" class="p-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 transition-colors shrink-0 focus:outline-none" aria-label="Scroll languages right" title="Scroll right">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout Container -->
+    <div class="flex flex-1 relative">
+        
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-slate-950/50 z-30 hidden lg:hidden"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-[6.75rem] left-0 z-50 lg:z-30 w-72 sm:w-80 lg:w-72 h-screen lg:h-[calc(100vh-6.75rem)] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col shadow-xl lg:shadow-none">
+            <!-- Mobile Close Bar -->
+            <div class="flex lg:hidden items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90">
+                <span class="font-bold text-sm text-slate-800 dark:text-white">Menu</span>
+                <button id="closeSidebarBtn" class="p-1.5 rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800" aria-label="Close navigation menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <!-- Language Progress Header -->
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-1.5">
+                    <h2 id="sidebarTitle" class="font-semibold text-slate-800 dark:text-slate-100 text-sm">HTML Tutorials</h2>
+                    <span id="progressText" class="text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-2 py-0.5 rounded">0%</span>
+                </div>
+                <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-sm h-1.5 overflow-hidden">
+                    <div id="progressBar" class="bg-teal-700 dark:bg-teal-500 h-1.5 transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="completedCountText" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">0 / 0 completed</p>
+            </div>
+
+            <!-- Collapsible Sections & Lesson List -->
+            <div class="flex-1 overflow-y-auto p-3 space-y-2" id="lessonList">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Overall Platform Progress Footer -->
+            <div class="p-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/90">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Overall Platform Progress</span>
+                    <span id="totalProgressText" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-sm h-1 overflow-hidden">
+                    <div id="totalProgressBar" class="bg-slate-700 dark:bg-slate-400 h-1 transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="totalCompletedCountText" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">0 / 0 total lessons</p>
+            </div>
+        </aside>
+
+        <!-- Main Lesson Content Area -->
+        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 max-w-4xl mx-auto w-full flex flex-col">
+            <!-- Breadcrumb -->
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 mb-4">
+                <span id="breadcrumbLang" class="font-semibold text-teal-700 dark:text-teal-400">HTML</span>
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                <span id="breadcrumbSection" class="text-slate-600 dark:text-slate-300">HTML Basics</span>
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                <span id="breadcrumbLesson">Introduction</span>
+            </div>
+
+            <!-- Lesson Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
+                <h1 id="lessonTitle" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Introduction</h1>
+                <div class="flex items-center gap-2">
+                    <span id="completedBadge" class="hidden items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-3 py-1 rounded">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>
+                        Completed
+                    </span>
+                    <button id="markCompleteBtn" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span id="markCompleteText">Mark as Complete</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lesson Explanation -->
+            <p id="lessonDesc" class="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed mb-6 break-words"></p>
+
+            <!-- Code Example Card -->
+            <div class="w-full min-w-0 rounded-md overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-slate-900 border-b border-slate-800">
+                    <span class="text-xs font-mono text-slate-300">Example</span>
+                    <div class="flex items-center gap-2">
+                        <button id="copyCodeBtn" class="text-xs font-medium px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">
+                            Copy
+                        </button>
+                        <button id="tryItBtn" class="text-xs font-semibold px-3 py-1 rounded bg-teal-700 hover:bg-teal-600 text-white transition-colors">
+                            Try it Yourself
+                        </button>
+                    </div>
+                </div>
+                <pre class="w-full p-3 sm:p-4 overflow-x-auto"><code id="lessonCode" class="font-mono text-xs sm:text-[13px] text-slate-100 leading-relaxed whitespace-pre"></code></pre>
+            </div>
+
+            <!-- Technical Note -->
+            <div class="mb-8 p-4 bg-slate-50 dark:bg-slate-800/60 border-l-2 border-teal-700 dark:border-teal-500 rounded-r-md flex items-start gap-3">
+                <svg class="w-5 h-5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <div>
+                    <h4 class="font-semibold text-slate-900 dark:text-slate-100 text-sm mb-0.5">Key Takeaway / Reference Note</h4>
+                    <p id="lessonTip" class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Knowledge Check Quiz -->
+            <section class="p-5 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mb-8">
+                <h3 class="text-sm font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-400 mb-2">Knowledge Check</h3>
+                <p id="quizQuestion" class="text-slate-900 dark:text-slate-100 font-medium mb-4"></p>
+                <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                <div id="quizFeedback" class="hidden mt-4 p-3 rounded-md border text-sm font-medium"></div>
+            </section>
+
+            <!-- Lesson Navigation -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+                <button id="prevBtn" class="px-4 py-2.5 sm:py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                    &larr; Previous Lesson
+                </button>
+                <button id="nextBtn" class="px-4 py-2.5 sm:py-2 rounded-md bg-teal-700 hover:bg-teal-600 text-white text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                    Next Lesson &rarr;
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <footer class="mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
+                <span>Devora Documentation Platform &copy; 2026</span>
+                <span>Interactive developer hub covering 18 core languages, frameworks &amp; DevOps tools.</span>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Developer Utilities Modal -->
+    <div id="devToolsModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm items-center justify-center p-3 sm:p-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded bg-teal-700 text-white flex items-center justify-center font-mono text-xs font-bold">DT</div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Developer Utilities</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Client-side tools for daily engineering tasks</p>
+                    </div>
+                </div>
+                <button id="closeDevToolsBtn" class="px-3 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Close</button>
+            </div>
+            <!-- Tool Tabs -->
+            <div class="flex items-center gap-1 px-4 py-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto no-scrollbar bg-white dark:bg-slate-900">
+                <button data-tool="json" class="devtool-tab px-3 py-1.5 rounded text-xs font-semibold bg-teal-700 text-white">JSON Formatter</button>
+                <button data-tool="base64" class="devtool-tab px-3 py-1.5 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Base64</button>
+                <button data-tool="url" class="devtool-tab px-3 py-1.5 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">URL Encode/Decode</button>
+                <button data-tool="regex" class="devtool-tab px-3 py-1.5 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Regex Tester</button>
+            </div>
+            <!-- Tool Body -->
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+                <!-- JSON Tool -->
+                <div id="tool-json" class="devtool-pane space-y-3">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">JSON Input</label>
+                    <textarea id="jsonInput" rows="6" class="w-full font-mono text-xs p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-teal-600" placeholder='{"name":"Devora","tools":18}'>{"name":"Devora","languages":18,"ready":true}</textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="jsonFormatBtn" class="px-3 py-1.5 rounded bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold">Format (Pretty)</button>
+                        <button id="jsonMinifyBtn" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium">Minify</button>
+                    </div>
+                    <div id="jsonStatus" class="text-xs font-medium hidden p-2 rounded border"></div>
+                </div>
+                <!-- Base64 Tool -->
+                <div id="tool-base64" class="devtool-pane hidden space-y-3">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Input Text or Base64</label>
+                    <textarea id="b64Input" rows="4" class="w-full font-mono text-xs p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-teal-600" placeholder="Enter text to encode or Base64 to decode..."></textarea>
+                    <div class="flex gap-2">
+                        <button id="b64EncodeBtn" class="px-3 py-1.5 rounded bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold">Encode</button>
+                        <button id="b64DecodeBtn" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium">Decode</button>
+                    </div>
+                    <textarea id="b64Output" rows="4" readonly class="w-full font-mono text-xs p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950/60 text-teal-700 dark:text-teal-400" placeholder="Output..."></textarea>
+                </div>
+                <!-- URL Tool -->
+                <div id="tool-url" class="devtool-pane hidden space-y-3">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">URL / Query String</label>
+                    <textarea id="urlInput" rows="4" class="w-full font-mono text-xs p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-teal-600" placeholder="https://example.com/search?q=hello world"></textarea>
+                    <div class="flex gap-2">
+                        <button id="urlEncodeBtn" class="px-3 py-1.5 rounded bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold">Encode URL</button>
+                        <button id="urlDecodeBtn" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium">Decode URL</button>
+                    </div>
+                    <textarea id="urlOutput" rows="4" readonly class="w-full font-mono text-xs p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950/60 text-teal-700 dark:text-teal-400" placeholder="Output..."></textarea>
+                </div>
+                <!-- Regex Tool -->
+                <div id="tool-regex" class="devtool-pane hidden space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Regular Expression Pattern</label>
+                            <input id="regexPattern" type="text" value="\b[A-Z][a-z]+\b" class="w-full font-mono text-xs p-2.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Flags</label>
+                            <input id="regexFlags" type="text" value="g" class="w-full font-mono text-xs p-2.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
+                        </div>
+                    </div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Test String</label>
+                    <textarea id="regexText" rows="3" class="w-full font-mono text-xs p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">Devora helps Developers learn Modern Languages.</textarea>
+                    <button id="regexTestBtn" class="px-3 py-1.5 rounded bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold">Run Match</button>
+                    <div id="regexOutput" class="p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950 font-mono text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap">Click "Run Match" to inspect matches.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Split-View Editor Modal -->
+    <div id="editorModal" class="fixed inset-0 z-50 hidden bg-slate-950 flex-col">
+        <!-- Editor Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+            <div class="flex items-center gap-3">
+                <span class="font-semibold text-slate-100 text-sm sm:text-base flex items-center gap-2">
+                    <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    Try it Yourself Editor
+                </span>
+                <span id="editorLangBadge" class="text-[11px] font-mono bg-slate-800 border border-slate-700 text-slate-300 px-2 py-0.5 rounded uppercase">HTML</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="runCodeBtn" class="bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs sm:text-sm px-3.5 py-1.5 rounded-md transition-colors flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
+                    Run Code
+                </button>
+                <button id="resetCodeBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs sm:text-sm px-3 py-1.5 rounded-md transition-colors">
+                    Reset
+                </button>
+                <button id="toggleLayoutBtn" class="hidden sm:flex bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs sm:text-sm px-3 py-1.5 rounded-md transition-colors items-center gap-1.5" title="Toggle split orientation">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>
+                    Toggle Layout
+                </button>
+                <button id="closeEditorBtn" class="bg-slate-800 hover:bg-red-900/60 border border-slate-700 hover:border-red-700 text-slate-200 font-medium text-xs sm:text-sm px-3 py-1.5 rounded-md transition-colors">
+                    Close
+                </button>
+            </div>
+        </div>
+
+        <!-- Editor Workspace (Code + Live Preview / Output) -->
+        <div id="editorWorkspace" class="flex-1 flex flex-col lg:flex-row gap-3 p-2.5 sm:p-3 overflow-y-auto lg:overflow-hidden">
+            <!-- Code Input Pane -->
+            <div class="flex-1 min-h-[40vh] lg:min-h-0 flex flex-col bg-slate-900 rounded-md overflow-hidden border border-slate-800">
+                <div class="bg-slate-800/80 px-4 py-1.5 text-xs font-medium text-slate-300 border-b border-slate-700 flex justify-between">
+                    <span>Source Code Editor</span>
+                    <span class="text-slate-400 font-mono">UTF-8</span>
+                </div>
+                <textarea id="codeEditorInput" spellcheck="false" class="flex-1 w-full bg-slate-950 text-slate-100 p-3 sm:p-4 font-mono text-[13px] leading-relaxed resize-none focus:outline-none"></textarea>
+            </div>
+
+            <!-- Live Output Pane -->
+            <div class="flex-1 min-h-[40vh] lg:min-h-0 flex flex-col bg-white rounded-md overflow-hidden border border-slate-800">
+                <div id="previewHeader" class="bg-slate-100 px-4 py-1.5 text-xs font-semibold text-slate-700 border-b border-slate-200 flex justify-between items-center">
+                    <span id="previewTitle">Live Preview</span>
+                </div>
+                <!-- Web Preview Iframe -->
+                <iframe id="previewIframe" sandbox="allow-scripts allow-modals" class="flex-1 w-full h-full bg-white border-0"></iframe>
+                <!-- XML Tree & Validator -->
+                <div id="xmlContainer" class="hidden flex-1 flex-col bg-slate-950 text-slate-100 overflow-hidden">
+                    <div id="xmlStatusBar" class="bg-teal-950/70 border-b border-teal-800 px-4 py-2 text-xs text-teal-200 font-sans flex items-center justify-between gap-2">
+                        <span id="xmlStatusText">Valid XML structure: Document is well-formed.</span>
+                    </div>
+                    <div id="xmlTreeOutput" class="flex-1 p-4 overflow-y-auto font-mono text-[13px] leading-relaxed space-y-1"></div>
+                </div>
+                <!-- Console Output for Backend & General Languages -->
+                <div id="consoleContainer" class="hidden flex-1 flex-col bg-slate-950 text-slate-100 font-mono text-[13px] overflow-hidden">
+                    <div class="bg-slate-900 border-b border-slate-800 px-4 py-2 text-xs text-slate-300 font-sans flex items-center gap-2">
+                        <svg class="w-4 h-4 text-teal-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Simulated runtime environment: edit text inside print / echo / cout / println statements and click Run Code.</span>
+                    </div>
+                    <pre id="consoleOutput" class="flex-1 p-4 overflow-y-auto whitespace-pre-wrap text-teal-400 leading-relaxed"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 hidden bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border border-slate-700 dark:border-slate-300 px-5 py-2 rounded-md shadow-lg font-medium text-sm"></div>
+
+    <script>
+        // ==========================================
+        // Course Database (11 Languages, Multi-Section Curriculum)
+        // ==========================================
+        const courseData = {
+            html: {
+                name: 'HTML',
+                title: 'HTML Tutorials',
+                codeTag: 'MARKUP',
+                isWeb: true,
+                sections: [
+                    {
+                        title: 'HTML Basics',
+                        lessons: [
+                            {
+                                id: 'html-intro',
+                                title: 'Introduction',
+                                desc: 'HTML (HyperText Markup Language) is the standard markup language used to structure web pages. It defines headings, paragraphs, images, links, and layout containers using semantic tags.',
+                                tip: 'All modern HTML documents begin with the <!DOCTYPE html> declaration to instruct the browser to render the page in HTML5 standards mode.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>My First Web Page</title>
+</head>
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
+  <h1 style="color: #0f766e;">Welcome to HTML5</h1>
+  <p>This is a structured web page built with HTML.</p>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'What is the primary purpose of HTML?',
+                                    options: ['Define the structure and content of a web page', 'Manage relational databases', 'Edit raster images and video', 'Configure server firewalls'],
+                                    correct: 0
+                                }
+                            },
+                            {
+                                id: 'html-doc-structure',
+                                title: 'Document Structure',
+                                desc: 'Every valid HTML document contains a root <html> element wrapping two primary sections: <head> for metadata, titles, and stylesheet links, and <body> for visible page content.',
+                                tip: 'Always declare the lang attribute on the <html> element (e.g., <html lang="en">) for screen readers and search engines.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Document Skeleton</title>
+</head>
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
+  <h2>Body Section</h2>
+  <p>Everything inside &lt;body&gt; is rendered in the browser viewport.</p>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'Which HTML element contains metadata such as the page title and character set?',
+                                    options: ['<body>', '<head>', '<main>', '<footer>'],
+                                    correct: 1
+                                }
+                            },
+                            {
+                                id: 'html-headings',
+                                title: 'Headings & Paragraphs',
+                                desc: 'HTML provides six levels of section headings from <h1> (most important) to <h6> (least important). Body text paragraphs are defined using the <p> element.',
+                                tip: 'Use a single <h1> element per page for the main document title to improve accessibility and search engine optimization (SEO).',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
+  <h1 style="color:#0f766e;">Main Heading H1</h1>
+  <h2>Section Heading H2</h2>
+  <h3>Subsection Heading H3</h3>
+  <hr>
+  <p>First concise paragraph explaining the topic.</p>
+  <p>Second paragraph starting cleanly on a new line.</p>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'Which tag represents the largest and most important heading in HTML?',
+                                    options: ['<h6>', '<head>', '<h1>', '<header>'],
+                                    correct: 2
+                                }
+                            },
+                            {
+                                id: 'html-links',
+                                title: 'Links & Images',
+                                desc: 'Hyperlinks are created using the <a> element with the href attribute specifying the destination URL. Images are embedded with the <img> element using src and alt attributes.',
+                                tip: 'The <img> element is a void (self-closing) element. Always include descriptive alt text for accessibility.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px; text-align: center;">
+  <h2>Link and Image Example</h2>
+  <img src="https://placehold.co/320x140/0f766e/FFFFFF?text=HTML+Media" alt="Sample banner" style="border-radius: 6px;">
+  <br><br>
+  <a href="https://example.com" target="_blank" style="color: #0f766e; font-weight: 600;">Visit Example Website</a>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'Which attribute specifies the destination URL of a link in the <a> tag?',
+                                    options: ['src', 'href', 'alt', 'link'],
+                                    correct: 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'HTML Lists & Tables',
+                        lessons: [
+                            {
+                                id: 'html-lists',
+                                title: 'Ordered & Unordered Lists',
+                                desc: 'Use <ul> for bulleted (unordered) lists and <ol> for numbered (ordered) lists. Each list entry is wrapped inside an <li> (list item) tag.',
+                                tip: 'Lists can be nested inside other <li> elements to represent multi-level navigation menus or outlines.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
+  <h3>Unordered List</h3>
+  <ul>
+    <li>HTML5</li>
+    <li>CSS3</li>
+    <li>JavaScript</li>
+  </ul>
+  <h3>Ordered List</h3>
+  <ol>
+    <li>Plan architecture</li>
+    <li>Write semantic markup</li>
+    <li>Test responsiveness</li>
+  </ol>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'Which tag creates a numbered (ordered) list?',
+                                    options: ['<ul>', '<ol>', '<dl>', '<li>'],
+                                    correct: 1
+                                }
+                            },
+                            {
+                                id: 'html-tables',
+                                title: 'Tables & Colspan',
+                                desc: 'HTML tables organize tabular data into rows (<tr>), header cells (<th>), and data cells (<td>). The colspan and rowspan attributes merge adjacent cells.',
+                                tip: 'Use <thead> and <tbody> to clearly separate table headings from table data rows.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
+  <table border="1" cellpadding="8" style="border-collapse: collapse; width: 100%; border-color: #cbd5e1;">
+    <thead style="background: #f1f5f9;">
+      <tr><th>Course</th><th>Level</th><th>Hours</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>HTML5</td><td>Beginner</td><td>6</td></tr>
+      <tr><td>CSS3</td><td>Intermediate</td><td>10</td></tr>
+      <tr><td colspan="2"><strong>Total Duration</strong></td><td><strong>16</strong></td></tr>
+    </tbody>
+  </table>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'Which attribute merges a table cell across multiple columns?',
+                                    options: ['rowspan', 'colspan', 'cellmerge', 'span'],
+                                    correct: 1
+                                }
+                            },
+                            {
+                                id: 'html-containers',
+                                title: 'Semantic Containers',
+                                desc: 'While <div> is a generic block container and <span> is an inline container, semantic elements like <article>, <section>, and <aside> convey clear meaning about their contents.',
+                                tip: 'Prefer semantic tags over generic <div> containers whenever an element has a distinct structural role.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
+  <section style="border:1px solid #cbd5e1; padding:16px; border-radius:6px;">
+    <h3 style="margin-top:0; color:#0f766e;">Documentation Section</h3>
+    <p>Inline <span style="background:#f0fdfa; padding:2px 6px; border-radius:4px;">&lt;span&gt; highlight</span> inside a paragraph.</p>
+  </section>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'Which element is a generic inline container?',
+                                    options: ['<div>', '<section>', '<span>', '<article>'],
+                                    correct: 2
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'HTML Forms & Media',
+                        lessons: [
+                            {
+                                id: 'html-forms',
+                                title: 'Form Inputs & Labels',
+                                desc: 'HTML forms collect user input via <input>, <select>, and <textarea> controls. Pairing every input with a <label for="..."> improves accessibility and click target size.',
+                                tip: 'Use the required, type="email", and minlength attributes for built-in browser validation.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
+  <form onsubmit="event.preventDefault(); alert('Form submitted successfully');" style="max-width:300px;">
+    <label for="email" style="display:block; font-weight:600; margin-bottom:4px;">Work Email</label>
+    <input id="email" type="email" required placeholder="name@company.com" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:4px; margin-bottom:12px;">
+    <button type="submit" style="background:#0f766e; color:white; border:none; padding:8px 16px; border-radius:4px; cursor:pointer;">Subscribe</button>
+  </form>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'Which attribute connects a <label> element to its corresponding <input>?',
+                                    options: ['name', 'for', 'target', 'bind'],
+                                    correct: 1
+                                }
+                            },
+                            {
+                                id: 'html-media',
+                                title: 'Audio & Video Elements',
+                                desc: 'HTML5 provides native <audio> and <video> elements with built-in playback controls, eliminating the need for third-party browser plugins.',
+                                tip: 'Include the controls attribute so users can play, pause, and adjust volume.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
+  <h3>Native HTML5 Media</h3>
+  <p>The &lt;video&gt; and &lt;audio&gt; tags accept &lt;source&gt; elements with fallback formats.</p>
+  <pre style="background:#0f172a; color:#e2e8f0; padding:12px; border-radius:6px; font-size:12px;">
+&lt;video width="320" controls&gt;
+  &lt;source src="intro.mp4" type="video/mp4"&gt;
+  Your browser does not support video.
+&lt;/video&gt;</pre>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'Which attribute displays play, pause, and volume buttons on a <video> element?',
+                                    options: ['player', 'ui', 'controls', 'toolbar'],
+                                    correct: 2
+                                }
+                            },
+                            {
+                                id: 'html-iframes',
+                                title: 'Inline Frames',
+                                desc: 'The <iframe> element embeds another HTML document inside the current page. Always add a descriptive title attribute and use sandbox restrictions when embedding untrusted content.',
+                                tip: 'This documentation editor uses a sandboxed <iframe> with srcdoc to render live code previews safely.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
+  <h3>Embedded Sandboxed Frame</h3>
+  <iframe title="Preview Frame" srcdoc="<p style='font-family:sans-serif; color:#0f766e; padding:12px;'>Rendered inside an isolated iframe.</p>"
+          style="width:100%; height:90px; border:1px solid #cbd5e1; border-radius:6px;"></iframe>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'Which attribute allows passing inline HTML directly into an <iframe>?',
+                                    options: ['html', 'srcdoc', 'inline', 'content'],
+                                    correct: 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'HTML Advanced',
+                        lessons: [
+                            {
+                                id: 'html-semantic-layout',
+                                title: 'Semantic Layout Elements',
+                                desc: 'Modern page layouts rely on <header>, <nav>, <main>, <article>, <aside>, and <footer> to define clear document landmarks.',
+                                tip: 'Only one visible <main> landmark should appear per HTML document.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
+  <header style="background:#0f172a; color:white; padding:12px; border-radius:4px 4px 0 0;">Header Landmark</header>
+  <main style="border:1px solid #cbd5e1; padding:16px;">Main Content Area</main>
+  <footer style="background:#f1f5f9; padding:10px; font-size:12px; border-radius:0 0 4px 4px;">Footer Information</footer>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'Which tag represents the primary, unique content of a document body?',
+                                    options: ['<main>', '<aside>', '<nav>', '<header>'],
+                                    correct: 0
+                                }
+                            },
+                            {
+                                id: 'html-aria',
+                                title: 'Accessibility (ARIA)',
+                                desc: 'WAI-ARIA attributes such as aria-label, aria-expanded, and role enhance accessibility for assistive technologies when native HTML semantics are insufficient.',
+                                tip: 'Always use native interactive elements like <button> before resorting to ARIA roles on generic containers.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
+  <button aria-label="Close notification" style="padding:8px 14px; border:1px solid #0f766e; background:#f0fdfa; color:#0f766e; border-radius:4px; cursor:pointer;">
+    Close Dialog
+  </button>
+  <div role="status" aria-live="polite" style="margin-top:12px; font-size:14px; color:#334155;">
+    Status updates inside aria-live regions are announced by screen readers.
+  </div>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'Which ARIA attribute provides an accessible name for an icon-only button?',
+                                    options: ['aria-hidden', 'aria-label', 'aria-sort', 'aria-level'],
+                                    correct: 1
+                                }
+                            },
+                            {
+                                id: 'html-meta-seo',
+                                title: 'Meta Tags & SEO',
+                                desc: 'Meta tags inside <head> specify character encoding, responsive viewport scaling, page descriptions, and search engine indexing instructions.',
+                                tip: 'The viewport meta tag is mandatory for responsive mobile rendering.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Official programming documentation and examples.">
+  <title>SEO Best Practices</title>
+</head>
+<body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
+  <p>Inspect the &lt;head&gt; section to view the viewport and description meta tags.</p>
+</body>
+</html>`,
+                                quiz: {
+                                    question: 'Which meta tag ensures proper scaling on mobile devices?',
+                                    options: ['charset', 'viewport', 'author', 'keywords'],
+                                    correct: 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'html-ex-1',
+                                title: 'Exercise: Profile Card',
+                                desc: 'Build a simple semantic profile card using <article>, a heading, a short bio paragraph, and a link button. Open the editor to customize the name and role.',
+                                tip: 'Use semantic tags like <article> and <h2> instead of generic <div> elements.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: sans-serif; padding: 24px;">
+  <article style="border:1px solid #cbd5e1; padding:16px; border-radius:8px; max-width:280px;">
+    <h2 style="margin:0 0 6px; color:#0f766e;">Your Name</h2>
+    <p style="margin:0 0 12px; color:#475569;">Frontend Developer</p>
+    <a href="https://example.com" style="color:#0f766e; font-weight:600;">View Portfolio &rarr;</a>
+  </article>
+</body>
+</html>`,
+                                quiz: { question: 'Which semantic tag best wraps a self-contained profile card?', options: ['<article>', '<span>', '<br>', '<head>'], correct: 0 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            css: {
+                name: 'CSS',
+                title: 'CSS Tutorials',
+                codeTag: 'STYLE',
+                isWeb: true,
+                sections: [
+                    {
+                        title: 'CSS Basics',
+                        lessons: [
+                            {
+                                id: 'css-intro',
+                                title: 'Introduction',
+                                desc: 'CSS (Cascading Style Sheets) describes how HTML elements are styled on screen, controlling colors, typography, spacing, and responsive layouts.',
+                                tip: 'Use external stylesheets (.css) to keep presentation separate from HTML structure.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    body { font-family: 'IBM Plex Sans', sans-serif; background: #f8fafc; padding: 24px; }
+    .card { background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 20px; }
+    h1 { color: #0f766e; margin-top: 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Styled with CSS3</h1>
+    <p>Clean spacing, borders, and typography applied via rules.</p>
+  </div>
+</body>
+</html>`,
+                                quiz: { question: 'What does CSS stand for?', options: ['Cascading Style Sheets', 'Computer Style Syntax', 'Creative Sheet System', 'Color Style Scripts'], correct: 0 }
+                            },
+                            {
+                                id: 'css-selectors',
+                                title: 'Selectors & Box Model',
+                                desc: 'CSS selectors target elements by tag, class (.), or id (#). Every element is a rectangular box made of content, padding, border, and margin.',
+                                tip: 'Set box-sizing: border-box so padding and border are included inside an element’s width.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    * { box-sizing: border-box; }
+    .box { width: 260px; padding: 16px; border: 2px solid #0f766e; margin: 16px; background: #f0fdfa; font-family: sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="box">Box Model: Padding + Border + Margin</div>
+</body>
+</html>`,
+                                quiz: { question: 'Which symbol selects an HTML class in CSS?', options: ['#', '.', '*', '@'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'CSS Layout',
+                        lessons: [
+                            {
+                                id: 'css-flexbox',
+                                title: 'Flexbox Layout',
+                                desc: 'Flexbox is a one-dimensional layout system for aligning and distributing space among items inside a container.',
+                                tip: 'Combine justify-content: center and align-items: center for effortless centering.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    .row { display: flex; gap: 12px; padding: 20px; font-family: sans-serif; }
+    .item { flex: 1; background: #0f766e; color: white; padding: 16px; text-align: center; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <div class="item">Box 1</div>
+    <div class="item">Box 2</div>
+    <div class="item">Box 3</div>
+  </div>
+</body>
+</html>`,
+                                quiz: { question: 'Which property enables Flexbox on a container?', options: ['position: flex', 'display: flex', 'layout: flex', 'flex: on'], correct: 1 }
+                            },
+                            {
+                                id: 'css-grid',
+                                title: 'CSS Grid',
+                                desc: 'CSS Grid is a two-dimensional layout system that handles both rows and columns cleanly.',
+                                tip: 'Use repeat(auto-fit, minmax(120px, 1fr)) for responsive grids without media queries.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 20px; font-family: sans-serif; }
+    .cell { background: #1e293b; color: white; padding: 18px; text-align: center; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <div class="cell">A</div><div class="cell">B</div>
+    <div class="cell">C</div><div class="cell">D</div>
+  </div>
+</body>
+</html>`,
+                                quiz: { question: 'Which property defines column tracks in CSS Grid?', options: ['grid-cols', 'grid-template-columns', 'column-count', 'flex-columns'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'css-ex-1',
+                                title: 'Exercise: Center a Card',
+                                desc: 'Use Flexbox on the body container to center the card both horizontally and vertically inside the viewport.',
+                                tip: 'Set min-height: 100vh on the flex container so vertical centering fills the screen.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center; background: #f1f5f9; font-family: sans-serif; }
+    .card { background: white; padding: 24px; border-radius: 8px; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="card">Centered with Flexbox</div>
+</body>
+</html>`,
+                                quiz: { question: 'Which pair of properties centers items on both axes in Flexbox?', options: ['justify-content & align-items', 'text-align & float', 'margin & padding', 'display & clear'], correct: 0 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            js: {
+                name: 'JavaScript',
+                title: 'JavaScript Tutorials',
+                codeTag: 'JS',
+                isWeb: true,
+                sections: [
+                    {
+                        title: 'JS Fundamentals',
+                        lessons: [
+                            {
+                                id: 'js-intro',
+                                title: 'Introduction & Variables',
+                                desc: 'JavaScript is the programming language of the web. Use const for values that do not change and let for reassignable variables.',
+                                tip: 'Prefer const by default and avoid var in modern ES6+ code.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: sans-serif; padding: 24px;">
+  <h2 id="out">Waiting...</h2>
+  <script>
+    const language = 'JavaScript ES6+';
+    document.getElementById('out').textContent = 'Running ' + language;
+  <\/script>
+</body>
+</html>`,
+                                quiz: { question: 'Which keyword declares a constant variable in JavaScript?', options: ['var', 'let', 'const', 'static'], correct: 2 }
+                            },
+                            {
+                                id: 'js-dom',
+                                title: 'DOM Events',
+                                desc: 'JavaScript responds to user interactions such as clicks and input changes using addEventListener.',
+                                tip: 'Always attach event listeners in JS rather than using inline onclick attributes.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: sans-serif; padding: 24px;">
+  <button id="btn" style="padding:10px 16px; background:#0f766e; color:white; border:none; border-radius:4px; cursor:pointer;">Click Me</button>
+  <p id="msg">Count: 0</p>
+  <script>
+    let count = 0;
+    document.getElementById('btn').addEventListener('click', () => {
+      count++;
+      document.getElementById('msg').textContent = 'Count: ' + count;
+    });
+  <\/script>
+</body>
+</html>`,
+                                quiz: { question: 'Which method attaches an event handler to a DOM element?', options: ['onEvent()', 'addEventListener()', 'listen()', 'attach()'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'js-ex-1',
+                                title: 'Exercise: Theme Switcher Button',
+                                desc: 'Practice toggling styles dynamically when a user clicks a button. Modify the colors in the editor and test it.',
+                                tip: 'Use document.body.style or classList.toggle() for dynamic UI changes.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<body style="font-family: sans-serif; padding: 24px;">
+  <button id="toggle" style="padding:10px 16px; background:#0f766e; color:white; border:none; border-radius:4px; cursor:pointer;">Toggle Dark Mode</button>
+  <script>
+    let dark = false;
+    document.getElementById('toggle').addEventListener('click', () => {
+      dark = !dark;
+      document.body.style.background = dark ? '#0f172a' : '#ffffff';
+      document.body.style.color = dark ? '#f8fafc' : '#0f172a';
+    });
+  <\/script>
+</body>
+</html>`,
+                                quiz: { question: 'Which method toggles a CSS class on an element?', options: ['classList.toggle()', 'style.switch()', 'dom.change()', 'css.flip()'], correct: 0 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            python: {
+                name: 'Python',
+                title: 'Python Tutorials',
+                codeTag: 'PY',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'Python Basics',
+                        lessons: [
+                            {
+                                id: 'py-intro',
+                                title: 'Introduction & Print',
+                                desc: 'Python is a readable, high-level language widely used for web development, automation, data science, and AI.',
+                                tip: 'Python uses indentation (4 spaces) instead of curly braces to define code blocks.',
+                                code: `name = "Devora"
+print("Welcome to Python on", name)
+print("2 + 3 =", 2 + 3)`,
+                                quiz: { question: 'Which function prints output to the console in Python?', options: ['echo()', 'print()', 'console.log()', 'printf()'], correct: 1 }
+                            },
+                            {
+                                id: 'py-lists',
+                                title: 'Lists & Functions',
+                                desc: 'Lists store ordered, mutable collections. Functions are defined using the def keyword.',
+                                tip: 'Use list comprehensions for concise transformations over sequences.',
+                                code: `def greet(user):
+    print("Hello,", user)
+
+greet("Developer")`,
+                                quiz: { question: 'Which keyword defines a function in Python?', options: ['func', 'function', 'def', 'fn'], correct: 2 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'py-ex-1',
+                                title: 'Exercise: Even or Odd Check',
+                                desc: 'Write a quick function to check whether a number is even or odd using the modulo (%) operator.',
+                                tip: 'If num % 2 == 0, the number is even.',
+                                code: `num = 10
+if num % 2 == 0:
+    print(num, "is Even")
+else:
+    print(num, "is Odd")`,
+                                quiz: { question: 'Which operator returns the remainder of a division in Python?', options: ['/', '%', '//', '**'], correct: 1 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            sql: {
+                name: 'SQL',
+                title: 'SQL Tutorials',
+                codeTag: 'DB',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'SQL Queries',
+                        lessons: [
+                            {
+                                id: 'sql-select',
+                                title: 'SELECT & WHERE',
+                                desc: 'SQL (Structured Query Language) retrieves and manipulates data stored in relational databases.',
+                                tip: 'Always specify explicit column names instead of SELECT * in production queries.',
+                                code: `SELECT id, username, role
+FROM users
+WHERE active = 1
+ORDER BY username ASC;`,
+                                quiz: { question: 'Which SQL clause filters rows based on a condition?', options: ['FILTER', 'WHERE', 'ORDER BY', 'GROUP'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'sql-ex-1',
+                                title: 'Exercise: Filter Active Admins',
+                                desc: 'Write a query to retrieve the email and username of all active administrators sorted by newest first.',
+                                tip: 'Combine multiple conditions in WHERE using the AND operator.',
+                                code: `SELECT username, email
+FROM users
+WHERE active = 1 AND role = 'admin'
+ORDER BY created_at DESC;`,
+                                quiz: { question: 'Which keyword sorts query results in descending order?', options: ['ASC', 'DESC', 'DOWN', 'REV'], correct: 1 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            php: {
+                name: 'PHP',
+                title: 'PHP Tutorials',
+                codeTag: 'PHP',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'PHP Basics',
+                        lessons: [
+                            {
+                                id: 'php-intro',
+                                title: 'Syntax & Echo',
+                                desc: 'PHP is a server-side scripting language used extensively for web backends and content management systems.',
+                                tip: 'Variables in PHP always start with a dollar sign ($).',
+                                code: `<?php
+$title = "PHP 8";
+echo "Running " . $title;
+?>`,
+                                quiz: { question: 'Which symbol starts every variable name in PHP?', options: ['#', '@', '$', '%'], correct: 2 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'php-ex-1',
+                                title: 'Exercise: Greeting Message',
+                                desc: 'Create two variables for first name and role, then concatenate and echo a formatted greeting.',
+                                tip: 'In PHP, the dot (.) operator concatenates strings.',
+                                code: `<?php
+$name = "Sara";
+$role = "Backend Developer";
+echo "Hello, " . $name . " (" . $role . ")";
+?>`,
+                                quiz: { question: 'Which operator concatenates strings in PHP?', options: ['+', '.', '&', ','], correct: 1 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            java: {
+                name: 'Java',
+                title: 'Java Tutorials',
+                codeTag: 'JVM',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'Java Basics',
+                        lessons: [
+                            {
+                                id: 'java-intro',
+                                title: 'Hello World',
+                                desc: 'Java is a class-based, object-oriented language known for portability across platforms via the JVM.',
+                                tip: 'Every Java application starts execution inside the main method.',
+                                code: `public class Main {
+  public static void main(String[] args) {
+    System.out.println("Hello from Java");
+  }
+}`,
+                                quiz: { question: 'Which statement prints a line to the console in Java?', options: ['print()', 'System.out.println()', 'cout <<', 'echo'], correct: 1 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            cpp: {
+                name: 'C++',
+                title: 'C++ Tutorials',
+                codeTag: 'CPP',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'C++ Basics',
+                        lessons: [
+                            {
+                                id: 'cpp-intro',
+                                title: 'Syntax & Output',
+                                desc: 'C++ is a high-performance compiled language used in systems programming, game engines, and embedded software.',
+                                tip: 'Include <iostream> to use std::cout for standard output.',
+                                code: `#include <iostream>
+int main() {
+  std::cout << "Hello from C++";
+  return 0;
+}`,
+                                quiz: { question: 'Which header provides std::cout in C++?', options: ['<stdio.h>', '<iostream>', '<string>', '<output>'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'cpp-ex-1',
+                                title: 'Exercise: Sum Two Numbers',
+                                desc: 'Declare two integer variables, compute their sum, and print the result using std::cout.',
+                                tip: 'Always initialize local variables before using them in C++.',
+                                code: `#include <iostream>
+int main() {
+  int a = 7, b = 5;
+  std::cout << "Sum = " << (a + b);
+  return 0;
+}`,
+                                quiz: { question: 'Which return value from main() indicates successful execution?', options: ['0', '1', '-1', 'true'], correct: 0 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            typescript: {
+                name: 'TypeScript',
+                title: 'TypeScript Tutorials',
+                codeTag: 'TS',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'TypeScript Basics',
+                        lessons: [
+                            {
+                                id: 'ts-intro',
+                                title: 'Types & Interfaces',
+                                desc: 'TypeScript adds static type checking to JavaScript, catching bugs at compile time and improving editor autocomplete.',
+                                tip: 'Use interface to describe object shapes cleanly.',
+                                code: `interface User {
+  name: string;
+  role: string;
+}
+const dev: User = { name: "Ali", role: "Engineer" };
+console.log("User:", dev.name);`,
+                                quiz: { question: 'What does TypeScript add on top of JavaScript?', options: ['Database engine', 'Static typing', 'CSS compiler', 'Web server'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'ts-ex-1',
+                                title: 'Exercise: Typed Product Interface',
+                                desc: 'Define a Product interface with name (string) and price (number), then log a sample product.',
+                                tip: 'Use optional properties with ? (e.g., discount?: number) when fields are not always present.',
+                                code: `interface Product {
+  name: string;
+  price: number;
+}
+const item: Product = { name: "Keyboard", price: 99 };
+console.log("Product:", item.name, item.price);`,
+                                quiz: { question: 'Which symbol marks an interface property as optional in TypeScript?', options: ['!', '?', '*', '&'], correct: 1 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            bootstrap: {
+                name: 'Bootstrap',
+                title: 'Bootstrap Tutorials',
+                codeTag: 'CSS',
+                isWeb: true,
+                sections: [
+                    {
+                        title: 'Bootstrap Components',
+                        lessons: [
+                            {
+                                id: 'bs-intro',
+                                title: 'Alerts & Buttons',
+                                desc: 'Bootstrap provides prebuilt responsive grid classes and UI components to speed up frontend development.',
+                                tip: 'Combine utility classes like p-3, mb-2, and text-center for quick spacing.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-4">
+  <div class="alert alert-success">Bootstrap 5 is loaded!</div>
+  <button class="btn btn-primary">Primary Button</button>
+</body>
+</html>`,
+                                quiz: { question: 'Which Bootstrap class styles a primary action button?', options: ['button-main', 'btn btn-primary', 'bs-btn', 'ui-primary'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'bs-ex-1',
+                                title: 'Exercise: Responsive 3-Column Row',
+                                desc: 'Use Bootstrap row and col-md-4 classes to create three equal cards that stack vertically on mobile.',
+                                tip: 'Bootstrap grid rows always sum to 12 columns.',
+                                code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-4">
+  <div class="row g-3">
+    <div class="col-md-4"><div class="p-3 border rounded bg-light">Col 1</div></div>
+    <div class="col-md-4"><div class="p-3 border rounded bg-light">Col 2</div></div>
+    <div class="col-md-4"><div class="p-3 border rounded bg-light">Col 3</div></div>
+  </div>
+</body>
+</html>`,
+                                quiz: { question: 'How many columns are in a standard Bootstrap grid row?', options: ['8', '10', '12', '16'], correct: 2 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            xml: {
+                name: 'XML',
+                title: 'XML Tutorials',
+                codeTag: 'DATA',
+                isWeb: false,
+                isXml: true,
+                sections: [
+                    {
+                        title: 'XML Essentials',
+                        lessons: [
+                            {
+                                id: 'xml-intro',
+                                title: 'XML Tree & Validation',
+                                desc: 'XML (eXtensible Markup Language) stores and transports structured data using custom self-descriptive tags.',
+                                tip: 'Every XML document must have a single root element and properly closed tags.',
+                                code: `<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <course id="101">
+    <title>XML Fundamentals</title>
+    <level>Beginner</level>
+  </course>
+</catalog>`,
+                                quiz: { question: 'How many root elements can a valid XML document have?', options: ['Unlimited', 'Exactly one', 'Two', 'Zero'], correct: 1 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            react: {
+                name: 'React',
+                title: 'React Tutorials',
+                codeTag: 'UI',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'React Fundamentals',
+                        lessons: [
+                            {
+                                id: 'react-intro',
+                                title: 'Components & JSX',
+                                desc: 'React builds user interfaces from reusable components that return JSX — a syntax extension combining JavaScript logic with HTML-like markup.',
+                                tip: 'Component names must always start with a capital letter (e.g., UserCard).',
+                                code: `function Welcome() {
+  return <h1>Hello from React 18</h1>;
+}
+console.log("Rendered component: Welcome");`,
+                                quiz: { question: 'What must React component names start with?', options: ['Lowercase letter', 'Uppercase letter', 'Underscore', 'Dollar sign'], correct: 1 }
+                            },
+                            {
+                                id: 'react-props',
+                                title: 'Props & State (useState)',
+                                desc: 'Props pass read-only data into components. The useState hook lets functional components track and update local reactive state.',
+                                tip: 'Never mutate state directly; always call the setter function returned by useState.',
+                                code: `import { useState } from 'react';
+function Counter() {
+  const [count, setCount] = useState(0);
+  console.log("Current count:", count);
+}`,
+                                quiz: { question: 'Which hook manages local state inside a functional React component?', options: ['useData', 'useState', 'useVar', 'useStore'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'React Hooks & Effects',
+                        lessons: [
+                            {
+                                id: 'react-effect',
+                                title: 'useEffect & Lifecycle',
+                                desc: 'The useEffect hook runs side effects such as API fetches, subscriptions, or DOM updates after React commits the render.',
+                                tip: 'Always provide a dependency array to prevent unintended infinite re-render loops.',
+                                code: `useEffect(() => {
+  console.log("Component mounted — fetching data");
+}, []);`,
+                                quiz: { question: 'When does useEffect run if its dependency array is empty ([])?', options: ['On every keypress', 'Once after initial mount', 'Never', 'Before HTML loads'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'react-ex-1',
+                                title: 'Exercise: Status Badge Component',
+                                desc: 'Create a reusable React component that accepts a label prop and logs its rendered value.',
+                                tip: 'Keep components small, pure, and focused on a single UI responsibility.',
+                                code: `function StatusBadge({ label }) {
+  return <span>{label}</span>;
+}
+console.log("Rendered StatusBadge: Online");`,
+                                quiz: { question: 'How are inputs passed into a React component?', options: ['Props', 'CSS classes', 'Meta tags', 'Cookies'], correct: 0 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            nodejs: {
+                name: 'Node.js',
+                title: 'Node.js Tutorials',
+                codeTag: 'SRV',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'Node.js Core',
+                        lessons: [
+                            {
+                                id: 'node-intro',
+                                title: 'Runtime & Modules',
+                                desc: 'Node.js executes JavaScript on the server using the V8 engine and an event-driven, non-blocking I/O model.',
+                                tip: 'Use ES Modules (import/export) by setting "type": "module" in package.json.',
+                                code: `import os from 'os';
+console.log("Node.js platform:", os.platform());`,
+                                quiz: { question: 'Which JavaScript engine powers Node.js?', options: ['SpiderMonkey', 'V8', 'Chakra', 'Nashorn'], correct: 1 }
+                            },
+                            {
+                                id: 'node-http',
+                                title: 'HTTP Server Basics',
+                                desc: 'The built-in http module lets you create lightweight web servers and REST APIs without external dependencies.',
+                                tip: 'Use Express or Fastify for larger production APIs with routing and middleware.',
+                                code: `import http from 'http';
+http.createServer((req, res) => {
+  res.end('API Online');
+});
+console.log("Server listening on port 3000");`,
+                                quiz: { question: 'Which built-in Node.js module creates an HTTP server?', options: ['net', 'http', 'fs', 'url'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'node-ex-1',
+                                title: 'Exercise: Health Check Endpoint',
+                                desc: 'Simulate a Node.js health-check route that logs a JSON status payload.',
+                                tip: 'Health endpoints like /health help load balancers verify service uptime.',
+                                code: `const status = { ok: true, uptime: "99.9%" };
+console.log("GET /health ->", JSON.stringify(status));`,
+                                quiz: { question: 'Which HTTP status code indicates a successful OK response?', options: ['200', '301', '404', '500'], correct: 0 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            git: {
+                name: 'Git',
+                title: 'Git Tutorials',
+                codeTag: 'VCS',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'Git Essentials',
+                        lessons: [
+                            {
+                                id: 'git-init',
+                                title: 'Init, Add & Commit',
+                                desc: 'Git is a distributed version control system that tracks code history using staging (git add) and snapshots (git commit).',
+                                tip: 'Write concise, imperative commit messages (e.g., "Fix auth token expiry").',
+                                code: `git init
+git add .
+git commit -m "Initial project commit"`,
+                                quiz: { question: 'Which command stages changes for the next commit?', options: ['git push', 'git add', 'git clone', 'git log'], correct: 1 }
+                            },
+                            {
+                                id: 'git-branch',
+                                title: 'Branching & Merging',
+                                desc: 'Branches isolate feature development cleanly from the main branch until changes are reviewed and merged.',
+                                tip: 'Use git switch -c feature-name to create and switch to a new branch in one step.',
+                                code: `git switch -c feat/dev-tools
+git merge main`,
+                                quiz: { question: 'Which command creates a new branch and switches to it?', options: ['git switch -c', 'git commit -b', 'git pull -n', 'git status -b'], correct: 0 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'git-ex-1',
+                                title: 'Exercise: Feature Workflow',
+                                desc: 'Practice checking status, creating a feature branch, staging files, and committing cleanly.',
+                                tip: 'Run git status before committing to avoid accidentally staging temporary files.',
+                                code: `git status
+git switch -c feat/exercises
+git add index.html
+git commit -m "Add practice exercises"`,
+                                quiz: { question: 'Which command shows modified and untracked files in your working tree?', options: ['git status', 'git push', 'git init', 'git tag'], correct: 0 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            docker: {
+                name: 'Docker',
+                title: 'Docker Tutorials',
+                codeTag: 'OPS',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'Containers & Images',
+                        lessons: [
+                            {
+                                id: 'docker-intro',
+                                title: 'Dockerfile Basics',
+                                desc: 'Docker packages applications and their dependencies into lightweight, portable containers defined by a Dockerfile.',
+                                tip: 'Order Dockerfile instructions from least-frequently changed to most-frequently changed to maximize layer caching.',
+                                code: `FROM node:20-alpine
+WORKDIR /app
+COPY . .
+RUN npm install
+CMD ["node", "server.js"]`,
+                                quiz: { question: 'Which instruction specifies the base image in a Dockerfile?', options: ['BASE', 'FROM', 'IMAGE', 'USE'], correct: 1 }
+                            },
+                            {
+                                id: 'docker-cli',
+                                title: 'Build & Run Containers',
+                                desc: 'Use docker build to create an image and docker run to launch an isolated container with port mapping.',
+                                tip: 'Pass -d to run containers in detached background mode.',
+                                code: `docker build -t my-app:1.0 .
+docker run -d -p 8080:3000 my-app:1.0`,
+                                quiz: { question: 'Which flag publishes a container port to the host machine?', options: ['-d', '-p', '-v', '-e'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'docker-ex-1',
+                                title: 'Exercise: Inspect Running Containers',
+                                desc: 'Use common Docker CLI commands to list active containers, view logs, and stop a container cleanly.',
+                                tip: 'Use docker logs -f <container> to stream real-time logs.',
+                                code: `docker ps
+docker logs -f web-app
+docker stop web-app`,
+                                quiz: { question: 'Which command lists currently running Docker containers?', options: ['docker ls', 'docker ps', 'docker run', 'docker images'], correct: 1 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            csharp: {
+                name: 'C#',
+                title: 'C# Tutorials',
+                codeTag: 'NET',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'C# Fundamentals',
+                        lessons: [
+                            {
+                                id: 'cs-intro',
+                                title: 'Hello World & Types',
+                                desc: 'C# is a modern, type-safe object-oriented language on the .NET platform used for APIs, desktop apps, and Unity games.',
+                                tip: 'Top-level statements in modern C# simplify small console applications.',
+                                code: `using System;
+Console.WriteLine("Welcome to C# on .NET 8");`,
+                                quiz: { question: 'Which method prints a line to the console in C#?', options: ['print()', 'Console.WriteLine()', 'echo()', 'System.out.println()'], correct: 1 }
+                            },
+                            {
+                                id: 'cs-linq',
+                                title: 'LINQ Queries',
+                                desc: 'LINQ (Language Integrated Query) enables expressive, type-safe filtering and projection over collections.',
+                                tip: 'Method syntax (.Where().Select()) is concise and widely favored in production C# code.',
+                                code: `using System;
+Console.WriteLine("LINQ filters collections declaratively");`,
+                                quiz: { question: 'What does LINQ stand for?', options: ['Linear Query', 'Language Integrated Query', 'Linked Input Queue', 'Local Index Node Query'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'cs-ex-1',
+                                title: 'Exercise: Formatted Output',
+                                desc: 'Practice using string interpolation ($"...") to display a developer summary.',
+                                tip: 'String interpolation is cleaner and less error-prone than concatenation.',
+                                code: `using System;
+Console.WriteLine("Developer: Ready for .NET 8");`,
+                                quiz: { question: 'Which prefix enables string interpolation in C#?', options: ['@', '$', '#', '!'], correct: 1 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            go: {
+                name: 'Go',
+                title: 'Go Tutorials',
+                codeTag: 'GO',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'Go Essentials',
+                        lessons: [
+                            {
+                                id: 'go-intro',
+                                title: 'Introduction & fmt',
+                                desc: 'Go (Golang) is a fast, statically typed compiled language engineered for cloud services, CLI tools, and high-concurrency systems.',
+                                tip: 'Every executable Go program lives in package main with a main() function.',
+                                code: `package main
+import "fmt"
+func main() {
+  fmt.Println("Hello from Go")
+}`,
+                                quiz: { question: 'Which standard package provides Println in Go?', options: ['io', 'fmt', 'os', 'sys'], correct: 1 }
+                            },
+                            {
+                                id: 'go-goroutines',
+                                title: 'Goroutines & Concurrency',
+                                desc: 'Goroutines are lightweight concurrent functions launched with the go keyword and coordinated safely using channels.',
+                                tip: 'Communicate between goroutines using channels rather than shared mutable memory.',
+                                code: `package main
+import "fmt"
+func main() {
+  fmt.Println("Goroutines enable lightweight concurrency")
+}`,
+                                quiz: { question: 'Which keyword launches a concurrent goroutine?', options: ['async', 'thread', 'go', 'spawn'], correct: 2 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'go-ex-1',
+                                title: 'Exercise: Print Greeting',
+                                desc: 'Modify the main function to print your name and favorite Go feature using fmt.Println.',
+                                tip: 'Run Go programs locally with: go run main.go',
+                                code: `package main
+import "fmt"
+func main() {
+  fmt.Println("Go Exercise Complete")
+}`,
+                                quiz: { question: 'Which command compiles and runs a Go file directly?', options: ['go build', 'go run', 'go start', 'go exec'], correct: 1 }
+                            }
+                        ]
+                    }
+                ]
+            },
+            rust: {
+                name: 'Rust',
+                title: 'Rust Tutorials',
+                codeTag: 'RS',
+                isWeb: false,
+                sections: [
+                    {
+                        title: 'Rust Essentials',
+                        lessons: [
+                            {
+                                id: 'rust-intro',
+                                title: 'Introduction & Macros',
+                                desc: 'Rust delivers C++-level performance with compile-time memory safety guaranteed by its ownership and borrow checker.',
+                                tip: 'Variables in Rust are immutable by default; add mut when you need mutability.',
+                                code: `fn main() {
+    println!("Welcome to Rust");
+}`,
+                                quiz: { question: 'How do you make a variable mutable in Rust?', options: ['let var x', 'let mut x', 'mutable x', 'var x'], correct: 1 }
+                            },
+                            {
+                                id: 'rust-ownership',
+                                title: 'Ownership & Borrowing',
+                                desc: 'Each value in Rust has a single owner. Borrowing (&T) lets functions read data safely without taking ownership.',
+                                tip: 'Use immutable borrows (&) wherever mutation is not required.',
+                                code: `fn main() {
+    println!("Memory safety without a garbage collector");
+}`,
+                                quiz: { question: 'Which symbol creates an immutable reference (borrow) in Rust?', options: ['*', '&', '@', '~'], correct: 1 }
+                            }
+                        ]
+                    },
+                    {
+                        title: 'Practice Exercises',
+                        lessons: [
+                            {
+                                id: 'rust-ex-1',
+                                title: 'Exercise: Macro Output',
+                                desc: 'Practice using the println! macro to output a message from your Rust main function.',
+                                tip: 'Notice the exclamation mark (!) indicating println! is a macro, not a regular function.',
+                                code: `fn main() {
+    println!("Rust Exercise Complete");
+}`,
+                                quiz: { question: 'What does the exclamation mark (!) mean in println!?', options: ['It is a macro', 'It throws an error', 'It is async', 'It is unsafe'], correct: 0 }
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // ==========================================
+        // Application State & Helpers
+        // ==========================================
+        // Auto-populate 20 Practice Exercises for every language
+        const exerciseTopics = [
+            'Variables & Constants', 'Conditional Statements', 'For Loops', 'While Loops',
+            'Functions & Parameters', 'Return Values', 'Arrays & Lists', 'String Manipulation',
+            'Error Handling', 'Objects / Structs', 'Filtering Collections', 'Sorting Data',
+            'Input Validation', 'Date & Time Formatting', 'Recursion Basics', 'Searching Algorithms',
+            'Modular Code', 'Debugging Practice', 'Performance Optimization', 'Mini Capstone Project'
+        ];
+
+        function buildExerciseTemplate(langKey, langName, idx, topic) {
+            const n = idx + 1;
+            const templates = {
+                html: `<!DOCTYPE html>\n<html lang="en">\n<body style="font-family: sans-serif; padding: 24px;">\n  <h2>HTML Exercise ${n}: ${topic}</h2>\n  <p>Edit this markup to complete the ${topic.toLowerCase()} challenge.</p>\n</body>\n</html>`,
+                css: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <style>\n    body { font-family: sans-serif; padding: 24px; }\n    .ex { padding: 16px; border: 2px solid #0f766e; border-radius: 6px; }\n  </style>\n</head>\n<body>\n  <div class="ex">CSS Exercise ${n}: ${topic}</div>\n</body>\n</html>`,
+                js: `<!DOCTYPE html>\n<html lang="en">\n<body style="font-family: sans-serif; padding: 24px;">\n  <h3 id="out">JS Exercise ${n}: ${topic}</h3>\n  <script>\n    document.getElementById('out').textContent = 'Completed: ${topic}';\n  <\\/script>\n</body>\n</html>`,
+                python: `# Python Exercise ${n}: ${topic}\ndef solve():\n    print("Python Exercise ${n}: ${topic}")\n\nsolve()`,
+                sql: `-- SQL Exercise ${n}: ${topic}\nSELECT 'Exercise ${n}' AS task, '${topic}' AS topic\nFROM courses\nWHERE active = 1;`,
+                php: `<?php\n// PHP Exercise ${n}: ${topic}\n$topic = "${topic}";\necho "PHP Exercise ${n}: " . $topic;\n?>`,
+                java: `public class Exercise${n} {\n  public static void main(String[] args) {\n    System.out.println("Java Exercise ${n}: ${topic}");\n  }\n}`,
+                cpp: `#include <iostream>\nint main() {\n  std::cout << "C++ Exercise ${n}: ${topic}";\n  return 0;\n}`,
+                typescript: `// TypeScript Exercise ${n}: ${topic}\nconst topic: string = "${topic}";\nconsole.log("TS Exercise ${n}:", topic);`,
+                bootstrap: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">\n</head>\n<body class="p-4">\n  <div class="alert alert-info">Bootstrap Exercise ${n}: ${topic}</div>\n</body>\n</html>`,
+                xml: `<?xml version="1.0" encoding="UTF-8"?>\n<exercise number="${n}">\n  <topic>${topic}</topic>\n  <status>ready</status>\n</exercise>`,
+                react: `// React Exercise ${n}: ${topic}\nfunction Exercise${n}() {\n  return <div>${topic}</div>;\n}\nconsole.log("React Exercise ${n}: ${topic}");`,
+                nodejs: `// Node.js Exercise ${n}: ${topic}\nconsole.log("Node.js Exercise ${n}: ${topic}");`,
+                git: `# Git Exercise ${n}: ${topic}\ngit status\ngit commit -m "Exercise ${n}: ${topic}"`,
+                docker: `# Docker Exercise ${n}: ${topic}\ndocker ps\n# Complete ${topic}`,
+                csharp: `using System;\nConsole.WriteLine("C# Exercise ${n}: ${topic}");`,
+                go: `package main\nimport "fmt"\nfunc main() {\n  fmt.Println("Go Exercise ${n}: ${topic}")\n}`,
+                rust: `fn main() {\n    println!("Rust Exercise ${n}: ${topic}");\n}`
+            };
+            return templates[langKey] || `// ${langName} Exercise ${n}: ${topic}`;
+        }
+
+        Object.keys(courseData).forEach(langKey => {
+            const langObj = courseData[langKey];
+            let practiceSec = langObj.sections.find(s => s.title === 'Practice Exercises');
+            if (!practiceSec) {
+                practiceSec = { title: 'Practice Exercises', lessons: [] };
+                langObj.sections.push(practiceSec);
+            }
+            const existingCount = practiceSec.lessons.length;
+            for (let i = existingCount; i < 20; i++) {
+                const topic = exerciseTopics[i % exerciseTopics.length];
+                practiceSec.lessons.push({
+                    id: `${langKey}-ex-${i + 1}`,
+                    title: `Exercise ${i + 1}: ${topic}`,
+                    desc: `Hands-on ${langObj.name} practice task focusing on ${topic}. Open the Try it Yourself editor, experiment with the starter code, and verify the output.`,
+                    tip: `Break down the ${topic.toLowerCase()} problem into small steps and test edge cases.`,
+                    code: buildExerciseTemplate(langKey, langObj.name, i, topic),
+                    quiz: {
+                        question: `Which practice focus is covered in ${langObj.name} Exercise ${i + 1}?`,
+                        options: [topic, 'Unrelated Task', 'Server Hardware', 'None of the above'],
+                        correct: 0
+                    }
+                });
+            }
+        });
+
+        let currentLang = 'html';
+        let currentLessonIdx = 0;
+        let completedLessons = JSON.parse(localStorage.getItem('codeAcademyEnCompleted') || '[]');
+        let collapsedSections = {};
+        let isVerticalLayout = false;
+
+        function getFlatLessons(langKey) {
+            const flat = [];
+            courseData[langKey].sections.forEach(sec => {
+                sec.lessons.forEach(lesson => {
+                    flat.push({ ...lesson, sectionTitle: sec.title });
+                });
+            });
+            return flat;
+        }
+
+        // ==========================================
+        // DOM References
+        // ==========================================
+        const langTabsEl = document.getElementById('langTabs');
+        const langScrollLeftBtn = document.getElementById('langScrollLeft');
+        const langScrollRightBtn = document.getElementById('langScrollRight');
+        const sidebarEl = document.getElementById('sidebar');
+        const sidebarOverlayEl = document.getElementById('sidebarOverlay');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebarTitleEl = document.getElementById('sidebarTitle');
+        const lessonListEl = document.getElementById('lessonList');
+        const progressBarEl = document.getElementById('progressBar');
+        const progressTextEl = document.getElementById('progressText');
+        const completedCountTextEl = document.getElementById('completedCountText');
+        const totalProgressBarEl = document.getElementById('totalProgressBar');
+        const totalProgressTextEl = document.getElementById('totalProgressText');
+        const totalCompletedCountTextEl = document.getElementById('totalCompletedCountText');
+
+        const breadcrumbLangEl = document.getElementById('breadcrumbLang');
+        const breadcrumbSectionEl = document.getElementById('breadcrumbSection');
+        const breadcrumbLessonEl = document.getElementById('breadcrumbLesson');
+        const lessonTitleEl = document.getElementById('lessonTitle');
+        const completedBadgeEl = document.getElementById('completedBadge');
+        const markCompleteBtn = document.getElementById('markCompleteBtn');
+        const markCompleteText = document.getElementById('markCompleteText');
+        const lessonDescEl = document.getElementById('lessonDesc');
+        const lessonTipEl = document.getElementById('lessonTip');
+        const lessonCodeEl = document.getElementById('lessonCode');
+        const quizQuestionEl = document.getElementById('quizQuestion');
+        const quizOptionsEl = document.getElementById('quizOptions');
+        const quizFeedbackEl = document.getElementById('quizFeedback');
+
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const copyCodeBtn = document.getElementById('copyCodeBtn');
+        const tryItBtn = document.getElementById('tryItBtn');
+
+        const editorModal = document.getElementById('editorModal');
+        const editorLangBadge = document.getElementById('editorLangBadge');
+        const codeEditorInput = document.getElementById('codeEditorInput');
+        const previewIframe = document.getElementById('previewIframe');
+        const previewTitleEl = document.getElementById('previewTitle');
+        const xmlContainer = document.getElementById('xmlContainer');
+        const xmlStatusBar = document.getElementById('xmlStatusBar');
+        const xmlStatusText = document.getElementById('xmlStatusText');
+        const xmlTreeOutput = document.getElementById('xmlTreeOutput');
+        const consoleContainer = document.getElementById('consoleContainer');
+        const consoleOutput = document.getElementById('consoleOutput');
+        const runCodeBtn = document.getElementById('runCodeBtn');
+        const resetCodeBtn = document.getElementById('resetCodeBtn');
+        const toggleLayoutBtn = document.getElementById('toggleLayoutBtn');
+        const closeEditorBtn = document.getElementById('closeEditorBtn');
+        const editorWorkspace = document.getElementById('editorWorkspace');
+
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+        const themeToggle = document.getElementById('themeToggle');
+        const toastEl = document.getElementById('toast');
+
+        // ==========================================
+        // Utility Helpers
+        // ==========================================
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('hidden', 'toast-anim');
+            void toastEl.offsetWidth;
+            toastEl.classList.add('toast-anim');
+            setTimeout(() => toastEl.classList.add('hidden'), 2500);
+        }
+
+        function toggleSidebar(show) {
+            if (show) {
+                sidebarEl.classList.remove('-translate-x-full');
+                sidebarOverlayEl.classList.remove('hidden');
+            } else {
+                sidebarEl.classList.add('-translate-x-full');
+                sidebarOverlayEl.classList.add('hidden');
+            }
+        }
+
+        function initTheme() {
+            const saved = localStorage.getItem('codeAcademyEnTheme');
+            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        // ==========================================
+        // Render Horizontal Language Tabs
+        // ==========================================
+        function renderLangTabs() {
+            langTabsEl.innerHTML = '';
+            Object.keys(courseData).forEach(key => {
+                const lang = courseData[key];
+                const isActive = key === currentLang;
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-2 shrink-0 ${
+                    isActive
+                        ? 'bg-teal-700 text-white border border-teal-600'
+                        : 'text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent'
+                }`;
+                btn.innerHTML = `<span>${lang.name}</span><span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${isActive ? 'bg-teal-800 text-teal-100' : 'bg-slate-800 text-slate-400'}">${lang.codeTag}</span>`;
+                btn.addEventListener('click', () => selectLanguage(key, 0));
+                langTabsEl.appendChild(btn);
+            });
+        }
+
+        // ==========================================
+        // Update Progress Bars
+        // ==========================================
+        function updateProgressUI() {
+            const langLessons = getFlatLessons(currentLang);
+            const completedInLang = langLessons.filter(l => completedLessons.includes(l.id)).length;
+            const pct = langLessons.length ? Math.round((completedInLang / langLessons.length) * 100) : 0;
+
+            progressBarEl.style.width = `${pct}%`;
+            progressTextEl.textContent = `${pct}%`;
+            completedCountTextEl.textContent = `${completedInLang} / ${langLessons.length} completed`;
+
+            let totalLessons = 0;
+            Object.keys(courseData).forEach(k => totalLessons += getFlatLessons(k).length);
+            const totalPct = totalLessons ? Math.round((completedLessons.length / totalLessons) * 100) : 0;
+            totalProgressBarEl.style.width = `${totalPct}%`;
+            totalProgressTextEl.textContent = `${totalPct}%`;
+            totalCompletedCountTextEl.textContent = `${completedLessons.length} / ${totalLessons} total lessons`;
+        }
+
+        // ==========================================
+        // Render Collapsible Sections in Sidebar
+        // ==========================================
+        function renderSidebar() {
+            const langObj = courseData[currentLang];
+            sidebarTitleEl.textContent = langObj.title;
+            lessonListEl.innerHTML = '';
+
+            let runningIndex = 0;
+
+            langObj.sections.forEach((sec, secIdx) => {
+                const secKey = `${currentLang}-${secIdx}`;
+                const isCollapsed = !!collapsedSections[secKey];
+
+                const sectionWrapper = document.createElement('div');
+                sectionWrapper.className = 'mb-1';
+
+                const headerBtn = document.createElement('button');
+                headerBtn.className = 'w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors';
+                headerBtn.innerHTML = `
+                    <span class="flex items-center gap-1.5 truncate">
+                        <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                        <span class="truncate">${sec.title}</span>
+                    </span>
+                    <span class="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded">${sec.lessons.length}</span>
+                `;
+                headerBtn.addEventListener('click', () => {
+                    collapsedSections[secKey] = !collapsedSections[secKey];
+                    renderSidebar();
+                });
+
+                sectionWrapper.appendChild(headerBtn);
+
+                const listDiv = document.createElement('div');
+                listDiv.className = `space-y-0.5 mt-1 pl-2 ${isCollapsed ? 'hidden' : ''}`;
+
+                sec.lessons.forEach(lesson => {
+                    const idx = runningIndex++;
+                    const isActive = idx === currentLessonIdx;
+                    const isDone = completedLessons.includes(lesson.id);
+
+                    const item = document.createElement('button');
+                    item.className = `w-full text-left px-3 py-2 rounded-md text-sm flex items-center justify-between gap-2 transition-colors border ${
+                        isActive
+                            ? 'bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800 font-semibold'
+                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 border-transparent'
+                    }`;
+                    item.innerHTML = `
+                        <span class="truncate">${lesson.title}</span>
+                        ${isDone ? `<svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>` : ''}
+                    `;
+                    item.addEventListener('click', () => {
+                        currentLessonIdx = idx;
+                        renderLesson();
+                        renderSidebar();
+                        toggleSidebar(false);
+                    });
+                    listDiv.appendChild(item);
+                });
+
+                sectionWrapper.appendChild(listDiv);
+                lessonListEl.appendChild(sectionWrapper);
+            });
+
+            updateProgressUI();
+        }
+
+        // ==========================================
+        // Render Active Lesson & Quiz
+        // ==========================================
+        function updateCompletionUI(lessonId) {
+            const isDone = completedLessons.includes(lessonId);
+            if (isDone) {
+                completedBadgeEl.classList.remove('hidden');
+                completedBadgeEl.classList.add('inline-flex');
+                markCompleteText.textContent = 'Completed';
+                markCompleteBtn.classList.add('border-teal-600', 'text-teal-700', 'dark:text-teal-300');
+            } else {
+                completedBadgeEl.classList.add('hidden');
+                completedBadgeEl.classList.remove('inline-flex');
+                markCompleteText.textContent = 'Mark as Complete';
+                markCompleteBtn.classList.remove('border-teal-600', 'text-teal-700', 'dark:text-teal-300');
+            }
+        }
+
+        function renderLesson() {
+            const langObj = courseData[currentLang];
+            const flatLessons = getFlatLessons(currentLang);
+            const lesson = flatLessons[currentLessonIdx];
+
+            breadcrumbLangEl.textContent = langObj.name;
+            breadcrumbSectionEl.textContent = lesson.sectionTitle;
+            breadcrumbLessonEl.textContent = lesson.title;
+            lessonTitleEl.textContent = lesson.title;
+            lessonDescEl.textContent = lesson.desc;
+            lessonTipEl.textContent = lesson.tip;
+            lessonCodeEl.textContent = lesson.code;
+
+            updateCompletionUI(lesson.id);
+
+            quizQuestionEl.textContent = lesson.quiz.question;
+            quizOptionsEl.innerHTML = '';
+            quizFeedbackEl.classList.add('hidden');
+
+            lesson.quiz.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'text-left p-3 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-teal-600 dark:hover:border-teal-500 text-slate-800 dark:text-slate-200 text-sm transition-colors';
+                btn.textContent = opt;
+                btn.addEventListener('click', () => handleQuizAnswer(i, lesson));
+                quizOptionsEl.appendChild(btn);
+            });
+
+            prevBtn.disabled = currentLessonIdx === 0;
+            nextBtn.disabled = currentLessonIdx === flatLessons.length - 1;
+        }
+
+        function handleQuizAnswer(selectedIdx, lesson) {
+            quizFeedbackEl.classList.remove('hidden', 'bg-teal-50', 'dark:bg-teal-950/60', 'text-teal-800', 'dark:text-teal-300', 'border-teal-200', 'dark:border-teal-800', 'bg-red-50', 'dark:bg-red-950/50', 'text-red-800', 'dark:text-red-300', 'border-red-200', 'dark:border-red-800');
+
+            if (selectedIdx === lesson.quiz.correct) {
+                quizFeedbackEl.textContent = 'Correct answer. This lesson has been marked as completed.';
+                quizFeedbackEl.classList.add('bg-teal-50', 'dark:bg-teal-950/60', 'text-teal-800', 'dark:text-teal-300', 'border-teal-200', 'dark:border-teal-800');
+
+                if (!completedLessons.includes(lesson.id)) {
+                    completedLessons.push(lesson.id);
+                    localStorage.setItem('codeAcademyEnCompleted', JSON.stringify(completedLessons));
+                    updateCompletionUI(lesson.id);
+                    renderSidebar();
+                }
+            } else {
+                quizFeedbackEl.textContent = 'Incorrect answer. Please review the explanation and try again.';
+                quizFeedbackEl.classList.add('bg-red-50', 'dark:bg-red-950/50', 'text-red-800', 'dark:text-red-300', 'border-red-200', 'dark:border-red-800');
+            }
+        }
+
+        function selectLanguage(langKey, lessonIdx = 0) {
+            currentLang = langKey;
+            currentLessonIdx = lessonIdx;
+            renderLangTabs();
+            renderSidebar();
+            renderLesson();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // Interactive Try it Yourself Editor
+        // ==========================================
+        function openEditor() {
+            const langObj = courseData[currentLang];
+            const lesson = getFlatLessons(currentLang)[currentLessonIdx];
+            editorLangBadge.textContent = langObj.name;
+            codeEditorInput.value = lesson.code;
+            editorModal.classList.remove('hidden');
+            editorModal.classList.add('flex');
+            runEditorCode();
+        }
+
+        function runEditorCode() {
+            const langObj = courseData[currentLang];
+            const lesson = getFlatLessons(currentLang)[currentLessonIdx];
+            const code = codeEditorInput.value;
+
+            const isWebMode = langObj.isWeb || lesson.isWebOverride;
+
+            if (isWebMode) {
+                previewIframe.classList.remove('hidden');
+                xmlContainer.classList.add('hidden');
+                xmlContainer.classList.remove('flex');
+                consoleContainer.classList.add('hidden');
+                consoleContainer.classList.remove('flex');
+                previewTitleEl.textContent = 'Live Preview';
+                previewIframe.srcdoc = code;
+            } else if (langObj.isXml) {
+                previewIframe.classList.add('hidden');
+                consoleContainer.classList.add('hidden');
+                consoleContainer.classList.remove('flex');
+                xmlContainer.classList.remove('hidden');
+                xmlContainer.classList.add('flex');
+                previewTitleEl.textContent = 'XML Tree & Well-Formedness Validator';
+                renderXmlTree(code);
+            } else {
+                previewIframe.classList.add('hidden');
+                xmlContainer.classList.add('hidden');
+                xmlContainer.classList.remove('flex');
+                consoleContainer.classList.remove('hidden');
+                consoleContainer.classList.add('flex');
+                previewTitleEl.textContent = 'Console Output';
+                consoleOutput.textContent = simulateConsole(currentLang, code);
+            }
+        }
+
+        function renderXmlTree(xmlString) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xmlString, 'text/xml');
+            const parseError = xmlDoc.querySelector('parsererror');
+
+            xmlTreeOutput.innerHTML = '';
+
+            if (parseError) {
+                xmlStatusBar.className = 'bg-red-950/70 border-b border-red-800 px-4 py-2 text-xs text-red-200 font-sans flex items-center justify-between gap-2';
+                xmlStatusText.textContent = 'XML Syntax Error: Document is not well-formed.';
+                const errPre = document.createElement('pre');
+                errPre.className = 'text-red-300 whitespace-pre-wrap text-xs';
+                errPre.textContent = parseError.textContent;
+                xmlTreeOutput.appendChild(errPre);
+                return;
+            }
+
+            xmlStatusBar.className = 'bg-teal-950/70 border-b border-teal-800 px-4 py-2 text-xs text-teal-200 font-sans flex items-center justify-between gap-2';
+            xmlStatusText.textContent = 'Valid XML structure: Document is well-formed.';
+
+            function buildNode(node, depth) {
+                if (node.nodeType === 1) {
+                    const row = document.createElement('div');
+                    row.style.paddingLeft = `${depth * 18}px`;
+                    let attrs = '';
+                    if (node.attributes && node.attributes.length > 0) {
+                        for (let i = 0; i < node.attributes.length; i++) {
+                            const attr = node.attributes[i];
+                            attrs += ` <span class="text-sky-300">${attr.name}</span>=<span class="text-amber-300">"${attr.value}"</span>`;
+                        }
+                    }
+
+                    const childElements = Array.from(node.childNodes).filter(c => c.nodeType === 1);
+                    if (childElements.length === 0) {
+                        row.innerHTML = `<span class="text-slate-500">&lt;</span><span class="text-teal-400">${node.nodeName}</span>${attrs}<span class="text-slate-500">&gt;</span><span class="text-slate-100">${node.textContent}</span><span class="text-slate-500">&lt;/</span><span class="text-teal-400">${node.nodeName}</span><span class="text-slate-500">&gt;</span>`;
+                        xmlTreeOutput.appendChild(row);
+                    } else {
+                        row.innerHTML = `<span class="text-slate-500">&lt;</span><span class="text-teal-400">${node.nodeName}</span>${attrs}<span class="text-slate-500">&gt;</span>`;
+                        xmlTreeOutput.appendChild(row);
+                        childElements.forEach(child => buildNode(child, depth + 1));
+                        const closeRow = document.createElement('div');
+                        closeRow.style.paddingLeft = `${depth * 18}px`;
+                        closeRow.innerHTML = `<span class="text-slate-500">&lt;/</span><span class="text-teal-400">${node.nodeName}</span><span class="text-slate-500">&gt;</span>`;
+                        xmlTreeOutput.appendChild(closeRow);
+                    }
+                }
+            }
+
+            if (xmlDoc.documentElement) {
+                buildNode(xmlDoc.documentElement, 0);
+            }
+        }
+
+        function simulateConsole(lang, code) {
+            const outputs = [];
+            const regexes = [
+                /print\s*\(([^)]+)\)/g,
+                /println!\s*\(([^)]+)\)/g,
+                /fmt\.Println\s*\(([^)]+)\)/g,
+                /Console\.WriteLine\s*\(([^)]+)\)/g,
+                /console\.log\s*\(([^)]+)\)/g,
+                /System\.out\.println\s*\(([^)]+)\)/g,
+                /echo\s+([^;\n]+)/g,
+                /cout\s*<<\s*([^;\n]+)/g
+            ];
+
+            if (lang === 'sql') {
+                return `Query executed successfully.\n\n[SQL Statement]\n${code.trim()}\n\nStatus: OK (Simulated Database Response)`;
+            }
+
+            if (lang === 'git' || lang === 'docker') {
+                return `[Terminal Preview]\n$ ${code.trim().split('\n').join('\n$ ')}\n\nStatus: Command syntax valid (simulated shell).`;
+            }
+
+            regexes.forEach(rx => {
+                let match;
+                while ((match = rx.exec(code)) !== null) {
+                    const cleaned = match[1].replace(/['"]/g, '').replace(/,/g, ' ').trim();
+                    if (cleaned) outputs.push(cleaned);
+                }
+            });
+
+            if (outputs.length === 0) {
+                return `Process finished with exit code 0.\n(No print output detected)`;
+            }
+            return outputs.join('\n') + `\n\n[Process finished with exit code 0]`;
+        }
+
+        // ==========================================
+        // Instant Global Search (Languages, Sections & Lessons)
+        // ==========================================
+        searchInput.addEventListener('input', (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            if (!q) {
+                searchResults.classList.add('hidden');
+                return;
+            }
+
+            const matches = [];
+            Object.keys(courseData).forEach(langKey => {
+                const lang = courseData[langKey];
+                const flat = getFlatLessons(langKey);
+                flat.forEach((lesson, idx) => {
+                    if (
+                        lesson.title.toLowerCase().includes(q) ||
+                        lesson.sectionTitle.toLowerCase().includes(q) ||
+                        lesson.desc.toLowerCase().includes(q) ||
+                        lang.name.toLowerCase().includes(q)
+                    ) {
+                        matches.push({ langKey, langName: lang.name, sectionTitle: lesson.sectionTitle, idx, title: lesson.title });
+                    }
+                });
+            });
+
+            searchResults.innerHTML = '';
+            if (matches.length === 0) {
+                searchResults.innerHTML = '<div class="p-3 text-xs text-slate-500 text-center">No matching lessons found</div>';
+            } else {
+                matches.slice(0, 10).forEach(m => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-full text-left px-3.5 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-800 border-b border-slate-100 dark:border-slate-800 last:border-0 flex items-center justify-between gap-2';
+                    btn.innerHTML = `
+                        <div class="truncate">
+                            <div class="text-slate-800 dark:text-slate-100 font-medium truncate">${m.title}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${m.sectionTitle}</div>
+                        </div>
+                        <span class="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded shrink-0">${m.langName}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        selectLanguage(m.langKey, m.idx);
+                        searchResults.classList.add('hidden');
+                        searchInput.value = '';
+                    });
+                    searchResults.appendChild(btn);
+                });
+            }
+            searchResults.classList.remove('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.classList.add('hidden');
+            }
+        });
+
+        // ==========================================
+        // Developer Utilities Modal Logic
+        // ==========================================
+        // Core UI & Editor Event Listeners
+        // ==========================================
+        // Language Strip Horizontal Scroll Arrows
+        langScrollLeftBtn.addEventListener('click', () => {
+            langTabsEl.scrollBy({ left: -260, behavior: 'smooth' });
+        });
+        langScrollRightBtn.addEventListener('click', () => {
+            langTabsEl.scrollBy({ left: 260, behavior: 'smooth' });
+        });
+
+        function updateLangScrollButtons() {
+            const maxScroll = langTabsEl.scrollWidth - langTabsEl.clientWidth;
+            langScrollLeftBtn.classList.toggle('opacity-30', langTabsEl.scrollLeft <= 2);
+            langScrollRightBtn.classList.toggle('opacity-30', langTabsEl.scrollLeft >= maxScroll - 2);
+        }
+        langTabsEl.addEventListener('scroll', updateLangScrollButtons);
+        window.addEventListener('resize', updateLangScrollButtons);
+
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('codeAcademyEnTheme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        });
+
+        mobileMenuBtn.addEventListener('click', () => toggleSidebar(true));
+        sidebarOverlayEl.addEventListener('click', () => toggleSidebar(false));
+        const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+        if (closeSidebarBtn) {
+            closeSidebarBtn.addEventListener('click', () => toggleSidebar(false));
+        }
+
+        copyCodeBtn.addEventListener('click', () => {
+            const textArea = document.createElement('textarea');
+            textArea.value = lessonCodeEl.textContent;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            showToast('Code copied to clipboard.');
+        });
+
+        markCompleteBtn.addEventListener('click', () => {
+            const lesson = getFlatLessons(currentLang)[currentLessonIdx];
+            if (completedLessons.includes(lesson.id)) {
+                completedLessons = completedLessons.filter(id => id !== lesson.id);
+                showToast('Lesson unmarked.');
+            } else {
+                completedLessons.push(lesson.id);
+                showToast('Lesson marked as completed.');
+            }
+            localStorage.setItem('codeAcademyEnCompleted', JSON.stringify(completedLessons));
+            updateCompletionUI(lesson.id);
+            renderSidebar();
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentLessonIdx > 0) {
+                currentLessonIdx--;
+                renderLesson();
+                renderSidebar();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            const flat = getFlatLessons(currentLang);
+            if (currentLessonIdx < flat.length - 1) {
+                currentLessonIdx++;
+                renderLesson();
+                renderSidebar();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        tryItBtn.addEventListener('click', openEditor);
+        runCodeBtn.addEventListener('click', runEditorCode);
+        resetCodeBtn.addEventListener('click', () => {
+            codeEditorInput.value = getFlatLessons(currentLang)[currentLessonIdx].code;
+            runEditorCode();
+            showToast('Code reset to lesson default.');
+        });
+        toggleLayoutBtn.addEventListener('click', () => {
+            isVerticalLayout = !isVerticalLayout;
+            editorWorkspace.classList.toggle('lg:flex-row', !isVerticalLayout);
+            editorWorkspace.classList.toggle('lg:flex-col', isVerticalLayout);
+        });
+        closeEditorBtn.addEventListener('click', () => {
+            editorModal.classList.add('hidden');
+            editorModal.classList.remove('flex');
+        });
+
+        // Initialize Application
+        initTheme();
+        renderLangTabs();
+        renderSidebar();
+        renderLesson();
+        setTimeout(updateLangScrollButtons, 50);
+    </script>
+</body>
+</html>
