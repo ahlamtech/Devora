@@ -3,29 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Devora | Interactive Programming Documentation</title>
-    <!-- Tailwind CSS -->
+    <title>Devora Studio | Learn to Code</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: IBM Plex Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"IBM Plex Sans"', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
                         mono: ['"JetBrains Mono"', 'monospace'],
                     },
                     colors: {
-                        brand: {
-                            DEFAULT: '#0f766e',
-                            hover: '#115e59',
-                            light: '#f0fdfa',
-                            dark: '#0d9488'
+                        accent: {
+                            DEFAULT: '#d97706',
+                            hover: '#b45309',
+                            soft: '#fef3c7',
+                            dark: '#f59e0b'
                         }
                     }
                 }
@@ -34,406 +31,322 @@
     </script>
     <style>
         body {
-            line-height: 1.65;
-            letter-spacing: -0.005em;
+            line-height: 1.7;
             overflow-x: hidden;
             width: 100%;
         }
-        /* Subtle scrollbar styling */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        .studio-grid {
+            background-image: radial-gradient(rgba(120, 113, 108, 0.14) 1px, transparent 1px);
+            background-size: 20px 20px;
         }
-        ::-webkit-scrollbar-track {
-            background: transparent;
+        .dark .studio-grid {
+            background-image: radial-gradient(rgba(168, 162, 158, 0.10) 1px, transparent 1px);
         }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 3px;
-        }
-        .dark ::-webkit-scrollbar-thumb {
-            background: #475569;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        /* Hide scrollbar on language navigation strip */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* Toast notification animation */
-        @keyframes fadeInOut {
-            0% { opacity: 0; transform: translateY(10px); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #3f3f46; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes toastSlide {
+            0% { opacity: 0; transform: translateY(12px); }
             15% { opacity: 1; transform: translateY(0); }
             85% { opacity: 1; transform: translateY(0); }
-            100% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 0; transform: translateY(12px); }
         }
-        .toast-anim {
-            animation: fadeInOut 2.5s ease-in-out forwards;
-        }
+        .toast-anim { animation: toastSlide 2.5s ease-in-out forwards; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col overflow-x-hidden">
+<body class="bg-[#faf8f5] text-stone-900 dark:bg-[#0c0d10] dark:text-stone-100 transition-colors duration-200 min-h-screen flex flex-col overflow-x-hidden studio-grid">
 
-    <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
-        <div class="max-w-full mx-auto px-3 sm:px-6">
-            <div class="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
-                
-                <!-- Brand Logo & Mobile Menu Toggle -->
-                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none" aria-label="Open navigation menu">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"></path>
-                        </svg>
-                    </button>
-                    <a href="#" onclick="event.preventDefault(); selectLanguage('html', 0)" class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-md bg-teal-700 dark:bg-teal-600 text-white flex items-center justify-center font-mono font-semibold text-xs sm:text-sm border border-teal-800/20">
-                            &lt;/&gt;
-                        </div>
-                        <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">Dev<span class="text-teal-700 dark:text-teal-400">ora</span></span>
-                    </a>
-                </div>
-
-                <!-- Global Search & Theme Toggle -->
-                <div class="flex items-center gap-1.5 sm:gap-3 flex-1 justify-end max-w-md">
-                    <!-- Instant Search -->
-                    <div class="relative flex-1 max-w-[160px] sm:max-w-[260px] lg:max-w-[320px]">
-                        <input type="text" id="searchInput" placeholder="Search..." 
-                               class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm rounded-md py-1.5 pl-8 pr-2.5 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600 dark:text-white placeholder-slate-400 transition-all">
-                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 absolute left-2.5 top-2 sm:top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                        <!-- Search Results Dropdown -->
-                        <div id="searchResults" class="hidden fixed sm:absolute left-3 right-3 sm:left-0 sm:right-0 top-14 sm:top-auto sm:mt-1.5 bg-white dark:bg-slate-900 rounded-md shadow-lg border border-slate-200 dark:border-slate-700 max-h-72 overflow-y-auto z-50"></div>
-                    </div>
-
-                    <!-- Developer Utilities Button -->
-                    <button id="openDevToolsBtn" class="inline-flex items-center justify-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-md bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold transition-colors shrink-0" title="Open Developer Utilities" aria-label="Open Developer Utilities">
-                        <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                        <span class="hidden md:inline">Dev Tools</span>
-                    </button>
-
-                    <!-- Light / Dark Mode Toggle -->
-                    <button id="themeToggle" class="p-2 rounded-md bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shrink-0" title="Toggle theme" aria-label="Toggle theme">
-                        <!-- Sun Icon -->
-                        <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                        </svg>
-                        <!-- Moon Icon -->
-                        <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Horizontal Language Navigation Strip -->
-        <div class="bg-slate-900 dark:bg-slate-950 border-t border-slate-800 relative">
-            <div class="max-w-full mx-auto px-2 sm:px-4 flex items-center gap-1">
-                <!-- Left Scroll Arrow -->
-                <button id="langScrollLeft" class="p-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 transition-colors shrink-0 focus:outline-none" aria-label="Scroll languages left" title="Scroll left">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                    </svg>
+    <!-- Top Command Bar -->
+    <header class="sticky top-0 z-40 h-16 bg-[#faf8f5]/90 dark:bg-[#0c0d10]/90 backdrop-blur-md border-b border-stone-200/90 dark:border-zinc-800/90">
+        <div class="h-full px-3 sm:px-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-stone-700 dark:text-stone-200" aria-label="Open curriculum drawer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                 </button>
-                <nav class="flex-1 flex items-center gap-1 py-1.5 overflow-x-auto no-scrollbar scroll-smooth" id="langTabs" aria-label="Programming languages">
-                    <!-- Populated dynamically via JS -->
-                </nav>
-                <!-- Right Scroll Arrow -->
-                <button id="langScrollRight" class="p-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 transition-colors shrink-0 focus:outline-none" aria-label="Scroll languages right" title="Scroll right">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                    </svg>
+                <a href="#" onclick="event.preventDefault(); selectLanguage('html', 0)" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-stone-900 dark:bg-amber-500 text-amber-400 dark:text-stone-950 flex items-center justify-center font-mono font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
+                        {;}
+                    </div>
+                    <div class="leading-none">
+                        <span class="font-extrabold text-base sm:text-lg tracking-tight text-stone-900 dark:text-white">Devora</span>
+                        <span class="block text-[10px] font-mono uppercase tracking-widest text-amber-700 dark:text-amber-400">Studio v3</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Instant Search -->
+            <div class="relative flex-1 max-w-md">
+                <input type="text" id="searchInput" placeholder="Search 18 tracks, lessons, exercises..."
+                       class="w-full bg-white dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700 text-xs sm:text-sm rounded-xl py-2 pl-9 pr-3 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-600 dark:text-white placeholder-stone-400 transition-all">
+                <svg class="w-4 h-4 text-stone-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <div id="searchResults" class="hidden fixed sm:absolute left-3 right-3 sm:left-0 sm:right-0 top-16 sm:top-auto sm:mt-2 bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-stone-200 dark:border-zinc-700 max-h-80 overflow-y-auto z-50"></div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="toggleDrawerBtn" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-amber-500 transition-colors" title="Toggle curriculum drawer">
+                    <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h16"></path></svg>
+                    <span>Syllabus</span>
+                </button>
+                <button id="openDevToolsBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition-colors" title="Open Developer Utilities">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span class="hidden sm:inline">Dev Tools</span>
+                </button>
+                <button id="themeToggle" class="p-2 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-stone-700 dark:text-stone-200 hover:border-amber-500 transition-colors" title="Toggle theme" aria-label="Toggle theme">
+                    <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Layout Container -->
-    <div class="flex flex-1 relative">
-        
-        <!-- Mobile Sidebar Backdrop -->
-        <div id="sidebarOverlay" class="fixed inset-0 bg-slate-950/50 z-30 hidden lg:hidden"></div>
+    <!-- Workspace Shell: Left Rail Dock + Collapsible Curriculum Drawer + Main Stage -->
+    <div class="flex flex-1 relative min-h-[calc(100vh-4rem)]">
 
-        <!-- Sidebar Navigation -->
-        <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-[6.75rem] left-0 z-50 lg:z-30 w-72 sm:w-80 lg:w-72 h-screen lg:h-[calc(100vh-6.75rem)] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col shadow-xl lg:shadow-none">
-            <!-- Mobile Close Bar -->
-            <div class="flex lg:hidden items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90">
-                <span class="font-bold text-sm text-slate-800 dark:text-white">Menu</span>
-                <button id="closeSidebarBtn" class="p-1.5 rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800" aria-label="Close navigation menu">
+        <!-- Left Language Rail (Desktop & Tablet Strip) -->
+        <nav id="langTabs" aria-label="Programming languages"
+             class="hidden sm:flex sm:flex-col items-center gap-1.5 w-20 shrink-0 py-3 px-1.5 bg-stone-900 dark:bg-zinc-950 text-stone-200 border-r border-stone-800 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto no-scrollbar z-30">
+            <!-- Populated via JS -->
+        </nav>
+
+        <!-- Mobile Horizontal Language Strip -->
+        <div class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-stone-900/95 dark:bg-zinc-950/95 backdrop-blur border-t border-stone-800 px-2 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="mobileLangTabs"></div>
+
+        <!-- Mobile Drawer Backdrop -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-stone-950/60 z-40 hidden lg:hidden"></div>
+
+        <!-- Collapsible Curriculum Drawer -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-16 left-0 sm:left-20 lg:left-0 z-50 lg:z-20 w-72 h-screen lg:h-[calc(100vh-4rem)] bg-white/95 dark:bg-zinc-900/95 backdrop-blur border-r border-stone-200 dark:border-zinc-800 transform -translate-x-full lg:translate-x-0 transition-all duration-200 flex flex-col shrink-0">
+            <div class="flex lg:hidden items-center justify-between px-4 py-3 border-b border-stone-200 dark:border-zinc-800">
+                <span class="font-bold text-sm">Curriculum</span>
+                <button id="closeSidebarBtn" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800" aria-label="Close drawer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <!-- Language Progress Header -->
-            <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+
+            <div class="p-4 border-b border-stone-200 dark:border-zinc-800 bg-amber-50/50 dark:bg-amber-950/10">
                 <div class="flex items-center justify-between mb-1.5">
-                    <h2 id="sidebarTitle" class="font-semibold text-slate-800 dark:text-slate-100 text-sm">HTML Tutorials</h2>
-                    <span id="progressText" class="text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-2 py-0.5 rounded">0%</span>
+                    <h2 id="sidebarTitle" class="font-bold text-stone-900 dark:text-white text-sm">HTML Tutorials</h2>
+                    <span id="progressText" class="text-xs font-mono font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/50 border border-amber-300/60 dark:border-amber-700/60 px-2 py-0.5 rounded-full">0%</span>
                 </div>
-                <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-sm h-1.5 overflow-hidden">
-                    <div id="progressBar" class="bg-teal-700 dark:bg-teal-500 h-1.5 transition-all duration-500" style="width: 0%"></div>
+                <div class="w-full bg-stone-200 dark:bg-zinc-800 rounded-full h-2 overflow-hidden">
+                    <div id="progressBar" class="bg-amber-600 dark:bg-amber-400 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
-                <p id="completedCountText" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">0 / 0 completed</p>
+                <p id="completedCountText" class="text-[11px] text-stone-500 dark:text-stone-400 mt-1.5">0 / 0 completed</p>
             </div>
 
-            <!-- Collapsible Sections & Lesson List -->
-            <div class="flex-1 overflow-y-auto p-3 space-y-2" id="lessonList">
-                <!-- Populated dynamically via JS -->
-            </div>
+            <div class="flex-1 overflow-y-auto p-3 space-y-1.5" id="lessonList"></div>
 
-            <!-- Overall Platform Progress Footer -->
-            <div class="p-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/90">
+            <div class="p-3.5 border-t border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-950/60">
                 <div class="flex items-center justify-between mb-1">
-                    <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Overall Platform Progress</span>
-                    <span id="totalProgressText" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">0%</span>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Overall Mastery</span>
+                    <span id="totalProgressText" class="text-[11px] font-mono font-bold text-stone-700 dark:text-stone-200">0%</span>
                 </div>
-                <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-sm h-1 overflow-hidden">
-                    <div id="totalProgressBar" class="bg-slate-700 dark:bg-slate-400 h-1 transition-all duration-500" style="width: 0%"></div>
+                <div class="w-full bg-stone-200 dark:bg-zinc-800 rounded-full h-1.5 overflow-hidden">
+                    <div id="totalProgressBar" class="bg-stone-800 dark:bg-stone-300 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
-                <p id="totalCompletedCountText" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">0 / 0 total lessons</p>
+                <p id="totalCompletedCountText" class="text-[10px] text-stone-500 dark:text-stone-400 mt-1">0 / 0 total lessons</p>
             </div>
         </aside>
 
-        <!-- Main Lesson Content Area -->
-        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 max-w-4xl mx-auto w-full flex flex-col">
-            <!-- Breadcrumb -->
-            <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 mb-4">
-                <span id="breadcrumbLang" class="font-semibold text-teal-700 dark:text-teal-400">HTML</span>
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                <span id="breadcrumbSection" class="text-slate-600 dark:text-slate-300">HTML Basics</span>
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                <span id="breadcrumbLesson">Introduction</span>
+        <!-- Main Lesson Stage -->
+        <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-6 sm:py-8 pb-24 sm:pb-12 max-w-5xl mx-auto w-full flex flex-col">
+            <!-- Breadcrumb Pill -->
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-stone-500 dark:text-stone-400 mb-4">
+                <span id="breadcrumbLang" class="px-2.5 py-0.5 rounded-full bg-stone-900 dark:bg-amber-500 text-amber-300 dark:text-stone-950 font-mono font-bold">HTML</span>
+                <span>/</span>
+                <span id="breadcrumbSection" class="text-stone-700 dark:text-stone-300">HTML Basics</span>
+                <span>/</span>
+                <span id="breadcrumbLesson" class="text-stone-900 dark:text-white font-semibold">Introduction</span>
             </div>
 
-            <!-- Lesson Header -->
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200 dark:border-slate-800">
-                <h1 id="lessonTitle" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Introduction</h1>
-                <div class="flex items-center gap-2">
-                    <span id="completedBadge" class="hidden items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-3 py-1 rounded">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>
-                        Completed
-                    </span>
-                    <button id="markCompleteBtn" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        <span id="markCompleteText">Mark as Complete</span>
-                    </button>
+            <!-- Lesson Header Card -->
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-5 sm:p-7 shadow-sm mb-6">
+                <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-stone-100 dark:border-zinc-800">
+                    <h1 id="lessonTitle" class="text-2xl sm:text-4xl font-extrabold text-stone-900 dark:text-white tracking-tight">Introduction</h1>
+                    <div class="flex items-center gap-2">
+                        <span id="completedBadge" class="hidden items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-3 py-1.5 rounded-full">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                            Completed
+                        </span>
+                        <button id="markCompleteBtn" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-xl border border-stone-300 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-stone-800 dark:text-stone-100 hover:border-amber-500 transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span id="markCompleteText">Mark as Complete</span>
+                        </button>
+                    </div>
                 </div>
+                <p id="lessonDesc" class="text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed mt-4 break-words"></p>
             </div>
-
-            <!-- Lesson Explanation -->
-            <p id="lessonDesc" class="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed mb-6 break-words"></p>
 
             <!-- Code Example Card(s) -->
             <div id="codeCardsContainer" class="space-y-4 mb-6">
-                <div id="defaultCodeCard" class="w-full min-w-0 rounded-md overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950">
-                    <div class="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-slate-900 border-b border-slate-800">
-                        <span class="text-xs font-mono text-slate-300">Example</span>
+                <div id="defaultCodeCard" class="w-full min-w-0 rounded-2xl overflow-hidden border border-stone-800 bg-[#111216] shadow-md">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-stone-900 border-b border-stone-800">
                         <div class="flex items-center gap-2">
-                            <button id="copyCodeBtn" class="text-xs font-medium px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">
-                                Copy
-                            </button>
-                            <button id="tryItBtn" class="text-xs font-semibold px-3 py-1 rounded bg-teal-700 hover:bg-teal-600 text-white transition-colors">
-                                Try it Yourself
-                            </button>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            <span class="text-xs font-mono text-stone-300">Example</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="copyCodeBtn" class="text-xs font-semibold px-3 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 transition-colors">Copy</button>
+                            <button id="tryItBtn" class="text-xs font-bold px-3.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 transition-colors">Try it Yourself</button>
                         </div>
                     </div>
-                    <pre class="w-full p-3 sm:p-4 overflow-x-auto"><code id="lessonCode" class="font-mono text-xs sm:text-[13px] text-slate-100 leading-relaxed whitespace-pre"></code></pre>
+                    <pre class="w-full p-4 overflow-x-auto"><code id="lessonCode" class="font-mono text-xs sm:text-[13px] text-stone-100 leading-relaxed whitespace-pre"></code></pre>
                 </div>
                 <div id="multiCodeCards" class="hidden space-y-4"></div>
             </div>
 
-            <!-- Technical Note -->
-            <div class="mb-8 p-4 bg-slate-50 dark:bg-slate-800/60 border-l-2 border-teal-700 dark:border-teal-500 rounded-r-md flex items-start gap-3">
-                <svg class="w-5 h-5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
+            <!-- Key Takeaway Callout -->
+            <div class="mb-6 p-5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/50 flex items-start gap-3.5">
+                <div class="w-8 h-8 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0 font-mono text-xs font-bold">i</div>
                 <div>
-                    <h4 class="font-semibold text-slate-900 dark:text-slate-100 text-sm mb-0.5">Key Takeaway / Reference Note</h4>
-                    <p id="lessonTip" class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed"></p>
+                    <h4 class="font-bold text-stone-900 dark:text-amber-200 text-sm mb-0.5">Key Takeaway / Reference Note</h4>
+                    <p id="lessonTip" class="text-stone-700 dark:text-stone-300 text-sm leading-relaxed"></p>
                 </div>
             </div>
 
             <!-- Knowledge Check Quiz -->
-            <section class="p-5 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mb-8">
-                <h3 class="text-sm font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-400 mb-2">Knowledge Check</h3>
-                <p id="quizQuestion" class="text-slate-900 dark:text-slate-100 font-medium mb-4"></p>
+            <section class="p-6 rounded-2xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm mb-6">
+                <h3 class="text-xs font-mono font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400 mb-2">Knowledge Check</h3>
+                <p id="quizQuestion" class="text-stone-900 dark:text-white font-semibold mb-4"></p>
                 <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-                <div id="quizFeedback" class="hidden mt-4 p-3 rounded-md border text-sm font-medium"></div>
+                <div id="quizFeedback" class="hidden mt-4 p-3.5 rounded-xl border text-sm font-medium"></div>
             </section>
 
             <!-- Lesson Navigation -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
-                <button id="prevBtn" class="px-4 py-2.5 sm:py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <button id="prevBtn" class="px-5 py-3 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-stone-800 dark:text-stone-200 text-sm font-semibold hover:border-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                     &larr; Previous Lesson
                 </button>
-                <button id="nextBtn" class="px-4 py-2.5 sm:py-2 rounded-md bg-teal-700 hover:bg-teal-600 text-white text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                <button id="nextBtn" class="px-5 py-3 rounded-xl bg-stone-900 dark:bg-amber-500 hover:bg-stone-800 dark:hover:bg-amber-400 text-white dark:text-stone-950 text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                     Next Lesson &rarr;
                 </button>
             </div>
 
             <!-- Footer -->
-            <footer class="mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
-                <span>Devora Documentation Platform &copy; 2026</span>
+            <footer class="mt-10 pt-5 border-t border-stone-200 dark:border-zinc-800 text-xs text-stone-500 dark:text-stone-400 flex flex-col sm:flex-row items-center justify-between gap-2">
+                <span>Devora | Learn to Code &copy; 2026</span>
                 <span>Interactive developer hub covering 18 core languages, frameworks &amp; DevOps tools.</span>
             </footer>
         </main>
     </div>
 
     <!-- Developer Utilities Modal -->
-    <div id="devToolsModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm items-center justify-center p-3 sm:p-6">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
-            <!-- Header -->
-            <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-7 h-7 rounded bg-teal-700 text-white flex items-center justify-center font-mono text-xs font-bold">DT</div>
+    <div id="devToolsModal" class="fixed inset-0 z-50 hidden bg-stone-950/75 backdrop-blur-sm items-center justify-center p-3 sm:p-6">
+        <div class="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-950/60">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-amber-600 text-white flex items-center justify-center font-mono text-xs font-bold">DT</div>
                     <div>
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Developer Utilities</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Client-side tools for daily engineering tasks</p>
+                        <h3 class="text-sm font-bold text-stone-900 dark:text-white">Developer Utilities</h3>
+                        <p class="text-[11px] text-stone-500 dark:text-stone-400">Client-side tools for daily engineering tasks</p>
                     </div>
                 </div>
-                <button id="closeDevToolsBtn" class="px-3 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Close</button>
+                <button id="closeDevToolsBtn" class="px-3.5 py-1.5 rounded-xl border border-stone-300 dark:border-zinc-700 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-zinc-800">Close</button>
             </div>
-            <!-- Tool Tabs -->
-            <div class="flex items-center gap-1 px-4 py-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto no-scrollbar bg-white dark:bg-slate-900">
-                <button data-tool="json" class="devtool-tab px-3 py-1.5 rounded text-xs font-semibold bg-teal-700 text-white">JSON Formatter</button>
-                <button data-tool="base64" class="devtool-tab px-3 py-1.5 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Base64</button>
-                <button data-tool="url" class="devtool-tab px-3 py-1.5 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">URL Encode/Decode</button>
-                <button data-tool="regex" class="devtool-tab px-3 py-1.5 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Regex Tester</button>
+            <div class="flex items-center gap-1.5 px-4 py-2.5 border-b border-stone-200 dark:border-zinc-800 overflow-x-auto no-scrollbar">
+                <button data-tool="json" class="devtool-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white">JSON Formatter</button>
+                <button data-tool="base64" class="devtool-tab px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-zinc-800">Base64</button>
+                <button data-tool="url" class="devtool-tab px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-zinc-800">URL Encode/Decode</button>
+                <button data-tool="regex" class="devtool-tab px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-zinc-800">Regex Tester</button>
             </div>
-            <!-- Tool Body -->
-            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
-                <!-- JSON Tool -->
+            <div class="p-5 overflow-y-auto flex-1 space-y-4">
                 <div id="tool-json" class="devtool-pane space-y-3">
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">JSON Input</label>
-                    <textarea id="jsonInput" rows="6" class="w-full font-mono text-xs p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-teal-600" placeholder='{"name":"Devora","tools":18}'>{"name":"Devora","languages":18,"ready":true}</textarea>
+                    <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300">JSON Input</label>
+                    <textarea id="jsonInput" rows="6" class="w-full font-mono text-xs p-3 rounded-xl border border-stone-300 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-950 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40">{"name":"Devora","languages":18,"ready":true}</textarea>
                     <div class="flex flex-wrap gap-2">
-                        <button id="jsonFormatBtn" class="px-3 py-1.5 rounded bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold">Format (Pretty)</button>
-                        <button id="jsonMinifyBtn" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium">Minify</button>
+                        <button id="jsonFormatBtn" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Format (Pretty)</button>
+                        <button id="jsonMinifyBtn" class="px-3.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white text-xs font-semibold">Minify</button>
                     </div>
-                    <div id="jsonStatus" class="text-xs font-medium hidden p-2 rounded border"></div>
+                    <div id="jsonStatus" class="text-xs font-medium hidden p-2.5 rounded-xl border"></div>
                 </div>
-                <!-- Base64 Tool -->
                 <div id="tool-base64" class="devtool-pane hidden space-y-3">
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Input Text or Base64</label>
-                    <textarea id="b64Input" rows="4" class="w-full font-mono text-xs p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-teal-600" placeholder="Enter text to encode or Base64 to decode..."></textarea>
+                    <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300">Input Text or Base64</label>
+                    <textarea id="b64Input" rows="4" class="w-full font-mono text-xs p-3 rounded-xl border border-stone-300 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-950 text-stone-900 dark:text-stone-100"></textarea>
                     <div class="flex gap-2">
-                        <button id="b64EncodeBtn" class="px-3 py-1.5 rounded bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold">Encode</button>
-                        <button id="b64DecodeBtn" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium">Decode</button>
+                        <button id="b64EncodeBtn" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Encode</button>
+                        <button id="b64DecodeBtn" class="px-3.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white text-xs font-semibold">Decode</button>
                     </div>
-                    <textarea id="b64Output" rows="4" readonly class="w-full font-mono text-xs p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950/60 text-teal-700 dark:text-teal-400" placeholder="Output..."></textarea>
+                    <textarea id="b64Output" rows="4" readonly class="w-full font-mono text-xs p-3 rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-950/60 text-amber-700 dark:text-amber-400"></textarea>
                 </div>
-                <!-- URL Tool -->
                 <div id="tool-url" class="devtool-pane hidden space-y-3">
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">URL / Query String</label>
-                    <textarea id="urlInput" rows="4" class="w-full font-mono text-xs p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-teal-600" placeholder="https://example.com/search?q=hello world"></textarea>
+                    <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300">URL / Query String</label>
+                    <textarea id="urlInput" rows="4" class="w-full font-mono text-xs p-3 rounded-xl border border-stone-300 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-950 text-stone-900 dark:text-stone-100"></textarea>
                     <div class="flex gap-2">
-                        <button id="urlEncodeBtn" class="px-3 py-1.5 rounded bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold">Encode URL</button>
-                        <button id="urlDecodeBtn" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium">Decode URL</button>
+                        <button id="urlEncodeBtn" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Encode URL</button>
+                        <button id="urlDecodeBtn" class="px-3.5 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white text-xs font-semibold">Decode URL</button>
                     </div>
-                    <textarea id="urlOutput" rows="4" readonly class="w-full font-mono text-xs p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950/60 text-teal-700 dark:text-teal-400" placeholder="Output..."></textarea>
+                    <textarea id="urlOutput" rows="4" readonly class="w-full font-mono text-xs p-3 rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-950/60 text-amber-700 dark:text-amber-400"></textarea>
                 </div>
-                <!-- Regex Tool -->
                 <div id="tool-regex" class="devtool-pane hidden space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Regular Expression Pattern</label>
-                            <input id="regexPattern" type="text" value="\b[A-Z][a-z]+\b" class="w-full font-mono text-xs p-2.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
+                            <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">Regular Expression Pattern</label>
+                            <input id="regexPattern" type="text" value="\b[A-Z][a-z]+\b" class="w-full font-mono text-xs p-2.5 rounded-xl border border-stone-300 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-950 text-stone-900 dark:text-stone-100">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Flags</label>
-                            <input id="regexFlags" type="text" value="g" class="w-full font-mono text-xs p-2.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
+                            <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">Flags</label>
+                            <input id="regexFlags" type="text" value="g" class="w-full font-mono text-xs p-2.5 rounded-xl border border-stone-300 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-950 text-stone-900 dark:text-stone-100">
                         </div>
                     </div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Test String</label>
-                    <textarea id="regexText" rows="3" class="w-full font-mono text-xs p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100">Devora helps Developers learn Modern Languages.</textarea>
-                    <button id="regexTestBtn" class="px-3 py-1.5 rounded bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold">Run Match</button>
-                    <div id="regexOutput" class="p-3 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950 font-mono text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap">Click "Run Match" to inspect matches.</div>
+                    <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300">Test String</label>
+                    <textarea id="regexText" rows="3" class="w-full font-mono text-xs p-3 rounded-xl border border-stone-300 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-950 text-stone-900 dark:text-stone-100">Devora helps Developers learn Modern Languages.</textarea>
+                    <button id="regexTestBtn" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Run Match</button>
+                    <div id="regexOutput" class="p-3 rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-950 font-mono text-xs text-stone-700 dark:text-stone-200 whitespace-pre-wrap">Click "Run Match" to inspect matches.</div>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Interactive Split-View Editor Modal -->
-    <div id="editorModal" class="fixed inset-0 z-50 hidden bg-slate-950 flex-col">
-        <!-- Editor Toolbar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+    <div id="editorModal" class="fixed inset-0 z-50 hidden bg-stone-950 flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-stone-900 border-b border-stone-800">
             <div class="flex items-center gap-3">
-                <span class="font-semibold text-slate-100 text-sm sm:text-base flex items-center gap-2">
-                    <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    Try it Yourself Editor
-                </span>
-                <span id="editorLangBadge" class="text-[11px] font-mono bg-slate-800 border border-slate-700 text-slate-300 px-2 py-0.5 rounded uppercase">HTML</span>
+                <span class="font-bold text-stone-100 text-sm sm:text-base">Try it Yourself Editor</span>
+                <span id="editorLangBadge" class="text-[11px] font-mono bg-amber-500/20 border border-amber-500/40 text-amber-300 px-2.5 py-0.5 rounded-full uppercase">HTML</span>
             </div>
-
             <div class="flex items-center gap-2">
-                <button id="runCodeBtn" class="bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs sm:text-sm px-3.5 py-1.5 rounded-md transition-colors flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
-                    Run Code
-                </button>
-                <button id="resetCodeBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs sm:text-sm px-3 py-1.5 rounded-md transition-colors">
-                    Reset
-                </button>
-                <button id="toggleLayoutBtn" class="hidden sm:flex bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs sm:text-sm px-3 py-1.5 rounded-md transition-colors items-center gap-1.5" title="Toggle split orientation">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>
-                    Toggle Layout
-                </button>
-                <button id="closeEditorBtn" class="bg-slate-800 hover:bg-red-900/60 border border-slate-700 hover:border-red-700 text-slate-200 font-medium text-xs sm:text-sm px-3 py-1.5 rounded-md transition-colors">
-                    Close
-                </button>
+                <button id="runCodeBtn" class="bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-xl transition-colors">Run Code</button>
+                <button id="resetCodeBtn" class="bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 text-xs sm:text-sm px-3 py-1.5 rounded-xl">Reset</button>
+                <button id="toggleLayoutBtn" class="hidden sm:inline-flex bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 text-xs sm:text-sm px-3 py-1.5 rounded-xl">Toggle Layout</button>
+                <button id="closeEditorBtn" class="bg-stone-800 hover:bg-red-900/70 border border-stone-700 text-stone-200 text-xs sm:text-sm px-3 py-1.5 rounded-xl">Close</button>
             </div>
         </div>
-
-        <!-- Editor Workspace (Code + Live Preview / Output) -->
-        <div id="editorWorkspace" class="flex-1 flex flex-col lg:flex-row gap-3 p-2.5 sm:p-3 overflow-y-auto lg:overflow-hidden">
-            <!-- Code Input Pane -->
-            <div class="flex-1 min-h-[40vh] lg:min-h-0 flex flex-col bg-slate-900 rounded-md overflow-hidden border border-slate-800">
-                <div class="bg-slate-800/80 px-4 py-1.5 text-xs font-medium text-slate-300 border-b border-slate-700 flex justify-between">
-                    <span>Source Code Editor</span>
-                    <span class="text-slate-400 font-mono">UTF-8</span>
+        <div id="editorWorkspace" class="flex-1 flex flex-col lg:flex-row gap-3 p-3 overflow-y-auto lg:overflow-hidden">
+            <div class="flex-1 min-h-[40vh] lg:min-h-0 flex flex-col bg-stone-900 rounded-2xl overflow-hidden border border-stone-800">
+                <div class="bg-stone-800/80 px-4 py-2 text-xs font-mono text-stone-300 border-b border-stone-700 flex justify-between">
+                    <span>Source Code Editor</span><span>UTF-8</span>
                 </div>
-                <textarea id="codeEditorInput" spellcheck="false" class="flex-1 w-full bg-slate-950 text-slate-100 p-3 sm:p-4 font-mono text-[13px] leading-relaxed resize-none focus:outline-none"></textarea>
+                <textarea id="codeEditorInput" spellcheck="false" class="flex-1 w-full bg-[#0b0c0f] text-stone-100 p-4 font-mono text-[13px] leading-relaxed resize-none focus:outline-none"></textarea>
             </div>
-
-            <!-- Live Output Pane -->
-            <div class="flex-1 min-h-[40vh] lg:min-h-0 flex flex-col bg-white rounded-md overflow-hidden border border-slate-800">
-                <div id="previewHeader" class="bg-slate-100 px-4 py-1.5 text-xs font-semibold text-slate-700 border-b border-slate-200 flex justify-between items-center">
+            <div class="flex-1 min-h-[40vh] lg:min-h-0 flex flex-col bg-white rounded-2xl overflow-hidden border border-stone-800">
+                <div id="previewHeader" class="bg-stone-100 px-4 py-2 text-xs font-bold text-stone-700 border-b border-stone-200">
                     <span id="previewTitle">Live Preview</span>
                 </div>
-                <!-- Web Preview Iframe -->
                 <iframe id="previewIframe" sandbox="allow-scripts allow-modals" class="flex-1 w-full h-full bg-white border-0"></iframe>
-                <!-- XML Tree & Validator -->
-                <div id="xmlContainer" class="hidden flex-1 flex-col bg-slate-950 text-slate-100 overflow-hidden">
-                    <div id="xmlStatusBar" class="bg-teal-950/70 border-b border-teal-800 px-4 py-2 text-xs text-teal-200 font-sans flex items-center justify-between gap-2">
+                <div id="xmlContainer" class="hidden flex-1 flex-col bg-[#0b0c0f] text-stone-100 overflow-hidden">
+                    <div id="xmlStatusBar" class="bg-amber-950/70 border-b border-amber-800 px-4 py-2 text-xs text-amber-200">
                         <span id="xmlStatusText">Valid XML structure: Document is well-formed.</span>
                     </div>
                     <div id="xmlTreeOutput" class="flex-1 p-4 overflow-y-auto font-mono text-[13px] leading-relaxed space-y-1"></div>
                 </div>
-                <!-- Console Output for Backend & General Languages -->
-                <div id="consoleContainer" class="hidden flex-1 flex-col bg-slate-950 text-slate-100 font-mono text-[13px] overflow-hidden">
-                    <div class="bg-slate-900 border-b border-slate-800 px-4 py-2 text-xs text-slate-300 font-sans flex items-center gap-2">
-                        <svg class="w-4 h-4 text-teal-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Simulated runtime environment: edit text inside print / echo / cout / println statements and click Run Code.</span>
+                <div id="consoleContainer" class="hidden flex-1 flex-col bg-[#0b0c0f] text-stone-100 font-mono text-[13px] overflow-hidden">
+                    <div class="bg-stone-900 border-b border-stone-800 px-4 py-2 text-xs text-stone-300 font-sans">
+                        Simulated runtime environment: edit text inside print / echo / cout / println statements and click Run Code.
                     </div>
-                    <pre id="consoleOutput" class="flex-1 p-4 overflow-y-auto whitespace-pre-wrap text-teal-400 leading-relaxed"></pre>
+                    <pre id="consoleOutput" class="flex-1 p-4 overflow-y-auto whitespace-pre-wrap text-emerald-400 leading-relaxed"></pre>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 hidden bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border border-slate-700 dark:border-slate-300 px-5 py-2 rounded-md shadow-lg font-medium text-sm"></div>
+    <div id="toast" class="fixed bottom-16 sm:bottom-6 left-1/2 transform -translate-x-1/2 z-50 hidden bg-stone-900 dark:bg-amber-400 text-white dark:text-stone-950 px-5 py-2.5 rounded-full shadow-xl font-semibold text-sm toast-anim"></div>
 
     <script>
-        // ==========================================
-        // Course Database (11 Languages, Multi-Section Curriculum)
-        // ==========================================
-        const courseData = {
+const courseData = {
             html: {
                 name: 'HTML',
                 title: 'HTML Tutorials',
@@ -454,7 +367,7 @@
   <title>My First Web Page</title>
 </head>
 <body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
-  <h1 style="color: #0f766e;">Welcome to HTML5</h1>
+  <h1 style="color: #4f46e5;">Welcome to HTML5</h1>
   <p>This is a structured web page built with HTML.</p>
 </body>
 </html>`,
@@ -494,7 +407,7 @@
                                 code: `<!DOCTYPE html>
 <html lang="en">
 <body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
-  <h1 style="color:#0f766e;">Main Heading H1</h1>
+  <h1 style="color:#4f46e5;">Main Heading H1</h1>
   <h2>Section Heading H2</h2>
   <h3>Subsection Heading H3</h3>
   <hr>
@@ -519,7 +432,7 @@
   <h2>Link and Image Example</h2>
   <img src="https://placehold.co/320x140/0f766e/FFFFFF?text=HTML+Media" alt="Sample banner" style="border-radius: 6px;">
   <br><br>
-  <a href="https://example.com" target="_blank" style="color: #0f766e; font-weight: 600;">Visit Example Website</a>
+  <a href="https://example.com" target="_blank" style="color: #4f46e5; font-weight: 600;">Visit Example Website</a>
 </body>
 </html>`,
                                 quiz: {
@@ -596,8 +509,8 @@
 <html lang="en">
 <body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
   <section style="border:1px solid #cbd5e1; padding:16px; border-radius:6px;">
-    <h3 style="margin-top:0; color:#0f766e;">Documentation Section</h3>
-    <p>Inline <span style="background:#f0fdfa; padding:2px 6px; border-radius:4px;">&lt;span&gt; highlight</span> inside a paragraph.</p>
+    <h3 style="margin-top:0; color:#4f46e5;">Documentation Section</h3>
+    <p>Inline <span style="background:#eef2ff; padding:2px 6px; border-radius:4px;">&lt;span&gt; highlight</span> inside a paragraph.</p>
   </section>
 </body>
 </html>`,
@@ -623,7 +536,7 @@
   <form onsubmit="event.preventDefault(); alert('Form submitted successfully');" style="max-width:300px;">
     <label for="email" style="display:block; font-weight:600; margin-bottom:4px;">Work Email</label>
     <input id="email" type="email" required placeholder="name@company.com" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:4px; margin-bottom:12px;">
-    <button type="submit" style="background:#0f766e; color:white; border:none; padding:8px 16px; border-radius:4px; cursor:pointer;">Subscribe</button>
+    <button type="submit" style="background:#4f46e5; color:white; border:none; padding:8px 16px; border-radius:4px; cursor:pointer;">Subscribe</button>
   </form>
 </body>
 </html>`,
@@ -665,7 +578,7 @@
 <html lang="en">
 <body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
   <h3>Embedded Sandboxed Frame</h3>
-  <iframe title="Preview Frame" srcdoc="<p style='font-family:sans-serif; color:#0f766e; padding:12px;'>Rendered inside an isolated iframe.</p>"
+  <iframe title="Preview Frame" srcdoc="<p style='font-family:sans-serif; color:#4f46e5; padding:12px;'>Rendered inside an isolated iframe.</p>"
           style="width:100%; height:90px; border:1px solid #cbd5e1; border-radius:6px;"></iframe>
 </body>
 </html>`,
@@ -707,7 +620,7 @@
                                 code: `<!DOCTYPE html>
 <html lang="en">
 <body style="font-family: 'IBM Plex Sans', Arial, sans-serif; padding: 24px;">
-  <button aria-label="Close notification" style="padding:8px 14px; border:1px solid #0f766e; background:#f0fdfa; color:#0f766e; border-radius:4px; cursor:pointer;">
+  <button aria-label="Close notification" style="padding:8px 14px; border:1px solid #4f46e5; background:#eef2ff; color:#4f46e5; border-radius:4px; cursor:pointer;">
     Close Dialog
   </button>
   <div role="status" aria-live="polite" style="margin-top:12px; font-size:14px; color:#334155;">
@@ -758,9 +671,9 @@
 <html lang="en">
 <body style="font-family: sans-serif; padding: 24px;">
   <article style="border:1px solid #cbd5e1; padding:16px; border-radius:8px; max-width:280px;">
-    <h2 style="margin:0 0 6px; color:#0f766e;">Your Name</h2>
+    <h2 style="margin:0 0 6px; color:#4f46e5;">Your Name</h2>
     <p style="margin:0 0 12px; color:#475569;">Frontend Developer</p>
-    <a href="https://example.com" style="color:#0f766e; font-weight:600;">View Portfolio &rarr;</a>
+    <a href="https://example.com" style="color:#4f46e5; font-weight:600;">View Portfolio &rarr;</a>
   </article>
 </body>
 </html>`,
@@ -790,7 +703,7 @@
   <style>
     body { font-family: 'IBM Plex Sans', sans-serif; background: #f8fafc; padding: 24px; }
     .card { background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 20px; }
-    h1 { color: #0f766e; margin-top: 0; }
+    h1 { color: #4f46e5; margin-top: 0; }
   </style>
 </head>
 <body>
@@ -812,7 +725,7 @@
 <head>
   <style>
     * { box-sizing: border-box; }
-    .box { width: 260px; padding: 16px; border: 2px solid #0f766e; margin: 16px; background: #f0fdfa; font-family: sans-serif; }
+    .box { width: 260px; padding: 16px; border: 2px solid #4f46e5; margin: 16px; background: #eef2ff; font-family: sans-serif; }
   </style>
 </head>
 <body>
@@ -836,7 +749,7 @@
 <head>
   <style>
     .row { display: flex; gap: 12px; padding: 20px; font-family: sans-serif; }
-    .item { flex: 1; background: #0f766e; color: white; padding: 16px; text-align: center; border-radius: 4px; }
+    .item { flex: 1; background: #4f46e5; color: white; padding: 16px; text-align: center; border-radius: 4px; }
   </style>
 </head>
 <body>
@@ -933,7 +846,7 @@
                                 code: `<!DOCTYPE html>
 <html lang="en">
 <body style="font-family: sans-serif; padding: 24px;">
-  <button id="btn" style="padding:10px 16px; background:#0f766e; color:white; border:none; border-radius:4px; cursor:pointer;">Click Me</button>
+  <button id="btn" style="padding:10px 16px; background:#4f46e5; color:white; border:none; border-radius:4px; cursor:pointer;">Click Me</button>
   <p id="msg">Count: 0</p>
   <script>
     let count = 0;
@@ -959,7 +872,7 @@
                                 code: `<!DOCTYPE html>
 <html lang="en">
 <body style="font-family: sans-serif; padding: 24px;">
-  <button id="toggle" style="padding:10px 16px; background:#0f766e; color:white; border:none; border-radius:4px; cursor:pointer;">Toggle Dark Mode</button>
+  <button id="toggle" style="padding:10px 16px; background:#4f46e5; color:white; border:none; border-radius:4px; cursor:pointer;">Toggle Dark Mode</button>
   <script>
     let dark = false;
     document.getElementById('toggle').addEventListener('click', () => {
@@ -1680,7 +1593,7 @@ func main() {
             const n = idx + 1;
             const templates = {
                 html: `<!DOCTYPE html>\n<html lang="en">\n<body style="font-family: sans-serif; padding: 24px;">\n  <h2>HTML Exercise ${n}: ${topic}</h2>\n  <p>Edit this markup to complete the ${topic.toLowerCase()} challenge.</p>\n</body>\n</html>`,
-                css: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <style>\n    body { font-family: sans-serif; padding: 24px; }\n    .ex { padding: 16px; border: 2px solid #0f766e; border-radius: 6px; }\n  </style>\n</head>\n<body>\n  <div class="ex">CSS Exercise ${n}: ${topic}</div>\n</body>\n</html>`,
+                css: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <style>\n    body { font-family: sans-serif; padding: 24px; }\n    .ex { padding: 16px; border: 2px solid #4f46e5; border-radius: 6px; }\n  </style>\n</head>\n<body>\n  <div class="ex">CSS Exercise ${n}: ${topic}</div>\n</body>\n</html>`,
                 js: `<!DOCTYPE html>\n<html lang="en">\n<body style="font-family: sans-serif; padding: 24px;">\n  <h3 id="out">JS Exercise ${n}: ${topic}</h3>\n  <script>\n    document.getElementById('out').textContent = 'Completed: ${topic}';\n  <\\/script>\n</body>\n</html>`,
                 python: `# Python Exercise ${n}: ${topic}\ndef solve():\n    print("Python Exercise ${n}: ${topic}")\n\nsolve()`,
                 sql: `-- SQL Exercise ${n}: ${topic}\nSELECT 'Exercise ${n}' AS task, '${topic}' AS topic\nFROM courses\nWHERE active = 1;`,
@@ -1965,31 +1878,28 @@ func main() {
             });
         }
 
+        
         let currentLang = 'html';
         let currentLessonIdx = 0;
         let completedLessons = JSON.parse(localStorage.getItem('codeAcademyEnCompleted') || '[]');
         let collapsedSections = {};
         let isVerticalLayout = false;
+        let drawerCollapsed = false;
 
         function getFlatLessons(langKey) {
             const flat = [];
             courseData[langKey].sections.forEach(sec => {
-                sec.lessons.forEach(lesson => {
-                    flat.push({ ...lesson, sectionTitle: sec.title });
-                });
+                sec.lessons.forEach(lesson => flat.push({ ...lesson, sectionTitle: sec.title }));
             });
             return flat;
         }
 
-        // ==========================================
-        // DOM References
-        // ==========================================
         const langTabsEl = document.getElementById('langTabs');
-        const langScrollLeftBtn = document.getElementById('langScrollLeft');
-        const langScrollRightBtn = document.getElementById('langScrollRight');
+        const mobileLangTabsEl = document.getElementById('mobileLangTabs');
         const sidebarEl = document.getElementById('sidebar');
         const sidebarOverlayEl = document.getElementById('sidebarOverlay');
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const toggleDrawerBtn = document.getElementById('toggleDrawerBtn');
         const sidebarTitleEl = document.getElementById('sidebarTitle');
         const lessonListEl = document.getElementById('lessonList');
         const progressBarEl = document.getElementById('progressBar');
@@ -2042,9 +1952,6 @@ func main() {
         const themeToggle = document.getElementById('themeToggle');
         const toastEl = document.getElementById('toast');
 
-        // ==========================================
-        // Utility Helpers
-        // ==========================================
         function showToast(msg) {
             toastEl.textContent = msg;
             toastEl.classList.remove('hidden', 'toast-anim');
@@ -2070,29 +1977,33 @@ func main() {
             }
         }
 
-        // ==========================================
-        // Render Horizontal Language Tabs
-        // ==========================================
         function renderLangTabs() {
             langTabsEl.innerHTML = '';
+            mobileLangTabsEl.innerHTML = '';
             Object.keys(courseData).forEach(key => {
                 const lang = courseData[key];
                 const isActive = key === currentLang;
-                const btn = document.createElement('button');
-                btn.className = `px-3 py-1.5 rounded text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-2 shrink-0 ${
+
+                const railBtn = document.createElement('button');
+                railBtn.className = `w-full py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all shrink-0 ${
                     isActive
-                        ? 'bg-teal-700 text-white border border-teal-600'
-                        : 'text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent'
+                        ? 'bg-amber-500 text-stone-950 font-bold shadow-sm'
+                        : 'text-stone-400 hover:bg-stone-800 hover:text-white'
                 }`;
-                btn.innerHTML = `<span>${lang.name}</span><span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${isActive ? 'bg-teal-800 text-teal-100' : 'bg-slate-800 text-slate-400'}">${lang.codeTag}</span>`;
-                btn.addEventListener('click', () => selectLanguage(key, 0));
-                langTabsEl.appendChild(btn);
+                railBtn.innerHTML = `<span class="text-[10px] font-mono uppercase">${lang.codeTag}</span><span class="text-[10px] truncate max-w-[68px]">${lang.name}</span>`;
+                railBtn.addEventListener('click', () => selectLanguage(key, 0));
+                langTabsEl.appendChild(railBtn);
+
+                const mobBtn = document.createElement('button');
+                mobBtn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 ${
+                    isActive ? 'bg-amber-500 text-stone-950' : 'bg-stone-800 text-stone-300'
+                }`;
+                mobBtn.textContent = lang.name;
+                mobBtn.addEventListener('click', () => selectLanguage(key, 0));
+                mobileLangTabsEl.appendChild(mobBtn);
             });
         }
 
-        // ==========================================
-        // Update Progress Bars
-        // ==========================================
         function updateProgressUI() {
             const langLessons = getFlatLessons(currentLang);
             const completedInLang = langLessons.filter(l => completedLessons.includes(l.id)).length;
@@ -2110,39 +2021,30 @@ func main() {
             totalCompletedCountTextEl.textContent = `${completedLessons.length} / ${totalLessons} total lessons`;
         }
 
-        // ==========================================
-        // Render Collapsible Sections in Sidebar
-        // ==========================================
         function renderSidebar() {
             const langObj = courseData[currentLang];
             sidebarTitleEl.textContent = langObj.title;
             lessonListEl.innerHTML = '';
-
             let runningIndex = 0;
 
             langObj.sections.forEach((sec, secIdx) => {
                 const secKey = `${currentLang}-${secIdx}`;
                 const isCollapsed = !!collapsedSections[secKey];
-
                 const sectionWrapper = document.createElement('div');
-                sectionWrapper.className = 'mb-1';
 
                 const headerBtn = document.createElement('button');
-                headerBtn.className = 'w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors';
+                headerBtn.className = 'w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-zinc-800/80 transition-colors';
                 headerBtn.innerHTML = `
                     <span class="flex items-center gap-1.5 truncate">
-                        <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                        </svg>
+                        <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                         <span class="truncate">${sec.title}</span>
                     </span>
-                    <span class="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded">${sec.lessons.length}</span>
+                    <span class="text-[10px] font-mono bg-stone-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded-md">${sec.lessons.length}</span>
                 `;
                 headerBtn.addEventListener('click', () => {
                     collapsedSections[secKey] = !collapsedSections[secKey];
                     renderSidebar();
                 });
-
                 sectionWrapper.appendChild(headerBtn);
 
                 const listDiv = document.createElement('div');
@@ -2152,16 +2054,15 @@ func main() {
                     const idx = runningIndex++;
                     const isActive = idx === currentLessonIdx;
                     const isDone = completedLessons.includes(lesson.id);
-
                     const item = document.createElement('button');
-                    item.className = `w-full text-left px-3 py-2 rounded-md text-sm flex items-center justify-between gap-2 transition-colors border ${
+                    item.className = `w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-2 transition-colors ${
                         isActive
-                            ? 'bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800 font-semibold'
-                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 border-transparent'
+                            ? 'bg-amber-100/80 dark:bg-amber-950/50 text-amber-950 dark:text-amber-300 font-bold border border-amber-300/60 dark:border-amber-800/60'
+                            : 'text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-zinc-800/70'
                     }`;
                     item.innerHTML = `
                         <span class="truncate">${lesson.title}</span>
-                        ${isDone ? `<svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>` : ''}
+                        ${isDone ? `<svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>` : ''}
                     `;
                     item.addEventListener('click', () => {
                         currentLessonIdx = idx;
@@ -2179,21 +2080,16 @@ func main() {
             updateProgressUI();
         }
 
-        // ==========================================
-        // Render Active Lesson & Quiz
-        // ==========================================
         function updateCompletionUI(lessonId) {
             const isDone = completedLessons.includes(lessonId);
             if (isDone) {
                 completedBadgeEl.classList.remove('hidden');
                 completedBadgeEl.classList.add('inline-flex');
                 markCompleteText.textContent = 'Completed';
-                markCompleteBtn.classList.add('border-teal-600', 'text-teal-700', 'dark:text-teal-300');
             } else {
                 completedBadgeEl.classList.add('hidden');
                 completedBadgeEl.classList.remove('inline-flex');
                 markCompleteText.textContent = 'Mark as Complete';
-                markCompleteBtn.classList.remove('border-teal-600', 'text-teal-700', 'dark:text-teal-300');
             }
         }
 
@@ -2210,7 +2106,6 @@ func main() {
             lessonTipEl.textContent = lesson.tip;
             lessonCodeEl.textContent = lesson.code;
 
-            // Render separate containers when a lesson combines multiple files
             const fileMarkerRegex = /(?:\/\/|<!--|--)\s*={5,}\s*([^=]+?)\s*={5,}\s*(?:-->)?/g;
             const markers = [...lesson.code.matchAll(fileMarkerRegex)];
             if (markers.length >= 2) {
@@ -2225,35 +2120,35 @@ func main() {
                     const fileContent = lesson.code.slice(startIdx, endIdx).trim();
 
                     const card = document.createElement('div');
-                    card.className = 'w-full min-w-0 rounded-md overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950';
+                    card.className = 'w-full min-w-0 rounded-2xl overflow-hidden border border-stone-800 bg-[#111216] shadow-md';
 
                     const header = document.createElement('div');
-                    header.className = 'flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-slate-900 border-b border-slate-800';
+                    header.className = 'flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-stone-900 border-b border-stone-800';
 
                     const titleSpan = document.createElement('span');
-                    titleSpan.className = 'text-xs font-mono text-teal-300 font-semibold';
+                    titleSpan.className = 'text-xs font-mono text-amber-300 font-semibold';
                     titleSpan.textContent = fileName;
 
                     const btnGroup = document.createElement('div');
                     btnGroup.className = 'flex items-center gap-2';
 
                     const copyBtn = document.createElement('button');
-                    copyBtn.className = 'text-xs font-medium px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors';
+                    copyBtn.className = 'text-xs font-semibold px-3 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700';
                     copyBtn.textContent = 'Copy';
                     copyBtn.addEventListener('click', () => {
-                        const textArea = document.createElement('textarea');
-                        textArea.value = fileContent;
-                        document.body.appendChild(textArea);
-                        textArea.select();
+                        const ta = document.createElement('textarea');
+                        ta.value = fileContent;
+                        document.body.appendChild(ta);
+                        ta.select();
                         document.execCommand('copy');
-                        document.body.removeChild(textArea);
+                        document.body.removeChild(ta);
                         showToast(fileName + ' copied to clipboard.');
                     });
-
                     btnGroup.appendChild(copyBtn);
+
                     if (i === 0) {
                         const tryBtn = document.createElement('button');
-                        tryBtn.className = 'text-xs font-semibold px-3 py-1 rounded bg-teal-700 hover:bg-teal-600 text-white transition-colors';
+                        tryBtn.className = 'text-xs font-bold px-3.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950';
                         tryBtn.textContent = 'Try it Yourself';
                         tryBtn.addEventListener('click', openEditor);
                         btnGroup.appendChild(tryBtn);
@@ -2261,14 +2156,12 @@ func main() {
 
                     header.appendChild(titleSpan);
                     header.appendChild(btnGroup);
-
                     const pre = document.createElement('pre');
-                    pre.className = 'w-full p-3 sm:p-4 overflow-x-auto';
+                    pre.className = 'w-full p-4 overflow-x-auto';
                     const codeEl = document.createElement('code');
-                    codeEl.className = 'font-mono text-xs sm:text-[13px] text-slate-100 leading-relaxed whitespace-pre';
+                    codeEl.className = 'font-mono text-xs sm:text-[13px] text-stone-100 leading-relaxed whitespace-pre';
                     codeEl.textContent = fileContent;
                     pre.appendChild(codeEl);
-
                     card.appendChild(header);
                     card.appendChild(pre);
                     multiCodeCardsEl.appendChild(card);
@@ -2287,7 +2180,7 @@ func main() {
 
             lesson.quiz.options.forEach((opt, i) => {
                 const btn = document.createElement('button');
-                btn.className = 'text-left p-3 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-teal-600 dark:hover:border-teal-500 text-slate-800 dark:text-slate-200 text-sm transition-colors';
+                btn.className = 'text-left p-3.5 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800/50 hover:border-amber-500 text-stone-800 dark:text-stone-200 text-sm transition-colors';
                 btn.textContent = opt;
                 btn.addEventListener('click', () => handleQuizAnswer(i, lesson));
                 quizOptionsEl.appendChild(btn);
@@ -2298,12 +2191,10 @@ func main() {
         }
 
         function handleQuizAnswer(selectedIdx, lesson) {
-            quizFeedbackEl.classList.remove('hidden', 'bg-teal-50', 'dark:bg-teal-950/60', 'text-teal-800', 'dark:text-teal-300', 'border-teal-200', 'dark:border-teal-800', 'bg-red-50', 'dark:bg-red-950/50', 'text-red-800', 'dark:text-red-300', 'border-red-200', 'dark:border-red-800');
-
+            quizFeedbackEl.classList.remove('hidden', 'bg-emerald-50', 'dark:bg-emerald-950/60', 'text-emerald-800', 'dark:text-emerald-300', 'border-emerald-200', 'dark:border-emerald-800', 'bg-red-50', 'dark:bg-red-950/50', 'text-red-800', 'dark:text-red-300', 'border-red-200', 'dark:border-red-800');
             if (selectedIdx === lesson.quiz.correct) {
                 quizFeedbackEl.textContent = 'Correct answer. This lesson has been marked as completed.';
-                quizFeedbackEl.classList.add('bg-teal-50', 'dark:bg-teal-950/60', 'text-teal-800', 'dark:text-teal-300', 'border-teal-200', 'dark:border-teal-800');
-
+                quizFeedbackEl.classList.add('bg-emerald-50', 'dark:bg-emerald-950/60', 'text-emerald-800', 'dark:text-emerald-300', 'border-emerald-200', 'dark:border-emerald-800');
                 if (!completedLessons.includes(lesson.id)) {
                     completedLessons.push(lesson.id);
                     localStorage.setItem('codeAcademyEnCompleted', JSON.stringify(completedLessons));
@@ -2325,9 +2216,6 @@ func main() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // ==========================================
-        // Interactive Try it Yourself Editor
-        // ==========================================
         function openEditor() {
             const langObj = courseData[currentLang];
             const lesson = getFlatLessons(currentLang)[currentLessonIdx];
@@ -2342,7 +2230,6 @@ func main() {
             const langObj = courseData[currentLang];
             const lesson = getFlatLessons(currentLang)[currentLessonIdx];
             const code = codeEditorInput.value;
-
             const isWebMode = langObj.isWeb || lesson.isWebOverride;
 
             if (isWebMode) {
@@ -2376,11 +2263,10 @@ func main() {
             const parser = new DOMParser();
             const xmlDoc = parser.parseFromString(xmlString, 'text/xml');
             const parseError = xmlDoc.querySelector('parsererror');
-
             xmlTreeOutput.innerHTML = '';
 
             if (parseError) {
-                xmlStatusBar.className = 'bg-red-950/70 border-b border-red-800 px-4 py-2 text-xs text-red-200 font-sans flex items-center justify-between gap-2';
+                xmlStatusBar.className = 'bg-red-950/70 border-b border-red-800 px-4 py-2 text-xs text-red-200';
                 xmlStatusText.textContent = 'XML Syntax Error: Document is not well-formed.';
                 const errPre = document.createElement('pre');
                 errPre.className = 'text-red-300 whitespace-pre-wrap text-xs';
@@ -2389,7 +2275,7 @@ func main() {
                 return;
             }
 
-            xmlStatusBar.className = 'bg-teal-950/70 border-b border-teal-800 px-4 py-2 text-xs text-teal-200 font-sans flex items-center justify-between gap-2';
+            xmlStatusBar.className = 'bg-amber-950/70 border-b border-amber-800 px-4 py-2 text-xs text-amber-200';
             xmlStatusText.textContent = 'Valid XML structure: Document is well-formed.';
 
             function buildNode(node, depth) {
@@ -2403,49 +2289,33 @@ func main() {
                             attrs += ` <span class="text-sky-300">${attr.name}</span>=<span class="text-amber-300">"${attr.value}"</span>`;
                         }
                     }
-
                     const childElements = Array.from(node.childNodes).filter(c => c.nodeType === 1);
                     if (childElements.length === 0) {
-                        row.innerHTML = `<span class="text-slate-500">&lt;</span><span class="text-teal-400">${node.nodeName}</span>${attrs}<span class="text-slate-500">&gt;</span><span class="text-slate-100">${node.textContent}</span><span class="text-slate-500">&lt;/</span><span class="text-teal-400">${node.nodeName}</span><span class="text-slate-500">&gt;</span>`;
+                        row.innerHTML = `<span class="text-stone-500">&lt;</span><span class="text-amber-400">${node.nodeName}</span>${attrs}<span class="text-stone-500">&gt;</span><span class="text-stone-100">${node.textContent}</span><span class="text-stone-500">&lt;/</span><span class="text-amber-400">${node.nodeName}</span><span class="text-stone-500">&gt;</span>`;
                         xmlTreeOutput.appendChild(row);
                     } else {
-                        row.innerHTML = `<span class="text-slate-500">&lt;</span><span class="text-teal-400">${node.nodeName}</span>${attrs}<span class="text-slate-500">&gt;</span>`;
+                        row.innerHTML = `<span class="text-stone-500">&lt;</span><span class="text-amber-400">${node.nodeName}</span>${attrs}<span class="text-stone-500">&gt;</span>`;
                         xmlTreeOutput.appendChild(row);
                         childElements.forEach(child => buildNode(child, depth + 1));
                         const closeRow = document.createElement('div');
                         closeRow.style.paddingLeft = `${depth * 18}px`;
-                        closeRow.innerHTML = `<span class="text-slate-500">&lt;/</span><span class="text-teal-400">${node.nodeName}</span><span class="text-slate-500">&gt;</span>`;
+                        closeRow.innerHTML = `<span class="text-stone-500">&lt;/</span><span class="text-amber-400">${node.nodeName}</span><span class="text-stone-500">&gt;</span>`;
                         xmlTreeOutput.appendChild(closeRow);
                     }
                 }
             }
-
-            if (xmlDoc.documentElement) {
-                buildNode(xmlDoc.documentElement, 0);
-            }
+            if (xmlDoc.documentElement) buildNode(xmlDoc.documentElement, 0);
         }
 
         function simulateConsole(lang, code) {
             const outputs = [];
             const regexes = [
-                /print\s*\(([^)]+)\)/g,
-                /println!\s*\(([^)]+)\)/g,
-                /fmt\.Println\s*\(([^)]+)\)/g,
-                /Console\.WriteLine\s*\(([^)]+)\)/g,
-                /console\.log\s*\(([^)]+)\)/g,
-                /System\.out\.println\s*\(([^)]+)\)/g,
-                /echo\s+([^;\n]+)/g,
-                /cout\s*<<\s*([^;\n]+)/g
+                /print\s*\(([^)]+)\)/g, /println!\s*\(([^)]+)\)/g, /fmt\.Println\s*\(([^)]+)\)/g,
+                /Console\.WriteLine\s*\(([^)]+)\)/g, /console\.log\s*\(([^)]+)\)/g, /System\.out\.println\s*\(([^)]+)\)/g,
+                /echo\s+([^;\n]+)/g, /cout\s*<<\s*([^;\n]+)/g
             ];
-
-            if (lang === 'sql') {
-                return `Query executed successfully.\n\n[SQL Statement]\n${code.trim()}\n\nStatus: OK (Simulated Database Response)`;
-            }
-
-            if (lang === 'git' || lang === 'docker') {
-                return `[Terminal Preview]\n$ ${code.trim().split('\n').join('\n$ ')}\n\nStatus: Command syntax valid (simulated shell).`;
-            }
-
+            if (lang === 'sql') return `Query executed successfully.\n\n[SQL Statement]\n${code.trim()}\n\nStatus: OK (Simulated Database Response)`;
+            if (lang === 'git' || lang === 'docker') return `[Terminal Preview]\n$ ${code.trim().split('\n').join('\n$ ')}\n\nStatus: Command syntax valid (simulated shell).`;
             regexes.forEach(rx => {
                 let match;
                 while ((match = rx.exec(code)) !== null) {
@@ -2453,58 +2323,30 @@ func main() {
                     if (cleaned) outputs.push(cleaned);
                 }
             });
-
-            if (outputs.length === 0) {
-                return `Process finished with exit code 0.\n(No print output detected)`;
-            }
-            return outputs.join('\n') + `\n\n[Process finished with exit code 0]`;
+            return outputs.length ? outputs.join('\n') + `\n\n[Process finished with exit code 0]` : `Process finished with exit code 0.\n(No print output detected)`;
         }
 
-        // ==========================================
-        // Instant Global Search (Languages, Sections & Lessons)
-        // ==========================================
         searchInput.addEventListener('input', (e) => {
             const q = e.target.value.trim().toLowerCase();
-            if (!q) {
-                searchResults.classList.add('hidden');
-                return;
-            }
-
+            if (!q) { searchResults.classList.add('hidden'); return; }
             const matches = [];
             Object.keys(courseData).forEach(langKey => {
                 const lang = courseData[langKey];
-                const flat = getFlatLessons(langKey);
-                flat.forEach((lesson, idx) => {
-                    if (
-                        lesson.title.toLowerCase().includes(q) ||
-                        lesson.sectionTitle.toLowerCase().includes(q) ||
-                        lesson.desc.toLowerCase().includes(q) ||
-                        lang.name.toLowerCase().includes(q)
-                    ) {
+                getFlatLessons(langKey).forEach((lesson, idx) => {
+                    if (lesson.title.toLowerCase().includes(q) || lesson.sectionTitle.toLowerCase().includes(q) || lesson.desc.toLowerCase().includes(q) || lang.name.toLowerCase().includes(q)) {
                         matches.push({ langKey, langName: lang.name, sectionTitle: lesson.sectionTitle, idx, title: lesson.title });
                     }
                 });
             });
-
             searchResults.innerHTML = '';
-            if (matches.length === 0) {
-                searchResults.innerHTML = '<div class="p-3 text-xs text-slate-500 text-center">No matching lessons found</div>';
+            if (!matches.length) {
+                searchResults.innerHTML = '<div class="p-3 text-xs text-stone-500 text-center">No matching lessons found</div>';
             } else {
                 matches.slice(0, 10).forEach(m => {
                     const btn = document.createElement('button');
-                    btn.className = 'w-full text-left px-3.5 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-800 border-b border-slate-100 dark:border-slate-800 last:border-0 flex items-center justify-between gap-2';
-                    btn.innerHTML = `
-                        <div class="truncate">
-                            <div class="text-slate-800 dark:text-slate-100 font-medium truncate">${m.title}</div>
-                            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${m.sectionTitle}</div>
-                        </div>
-                        <span class="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded shrink-0">${m.langName}</span>
-                    `;
-                    btn.addEventListener('click', () => {
-                        selectLanguage(m.langKey, m.idx);
-                        searchResults.classList.add('hidden');
-                        searchInput.value = '';
-                    });
+                    btn.className = 'w-full text-left px-4 py-2.5 text-sm hover:bg-stone-50 dark:hover:bg-zinc-800 border-b border-stone-100 dark:border-zinc-800 last:border-0 flex items-center justify-between gap-2';
+                    btn.innerHTML = `<div class="truncate"><div class="text-stone-900 dark:text-white font-semibold truncate">${m.title}</div><div class="text-[11px] text-stone-500 truncate">${m.sectionTitle}</div></div><span class="text-[10px] font-mono bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-full shrink-0">${m.langName}</span>`;
+                    btn.addEventListener('click', () => { selectLanguage(m.langKey, m.idx); searchResults.classList.add('hidden'); searchInput.value = ''; });
                     searchResults.appendChild(btn);
                 });
             }
@@ -2512,172 +2354,69 @@ func main() {
         });
 
         document.addEventListener('click', (e) => {
-            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
-                searchResults.classList.add('hidden');
-            }
+            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) searchResults.classList.add('hidden');
         });
 
-        // ==========================================
-        // Developer Utilities Modal Logic
-        // ==========================================
-        
         const devToolsModal = document.getElementById('devToolsModal');
-        const openDevToolsBtn = document.getElementById('openDevToolsBtn');
-        const closeDevToolsBtn = document.getElementById('closeDevToolsBtn');
-        if (openDevToolsBtn && devToolsModal) {
-            openDevToolsBtn.addEventListener('click', () => {
-                devToolsModal.classList.remove('hidden');
-                devToolsModal.classList.add('flex');
-            });
-        }
-        if (closeDevToolsBtn && devToolsModal) {
-            closeDevToolsBtn.addEventListener('click', () => {
-                devToolsModal.classList.add('hidden');
-                devToolsModal.classList.remove('flex');
-            });
-        }
+        document.getElementById('openDevToolsBtn').addEventListener('click', () => { devToolsModal.classList.remove('hidden'); devToolsModal.classList.add('flex'); });
+        document.getElementById('closeDevToolsBtn').addEventListener('click', () => { devToolsModal.classList.add('hidden'); devToolsModal.classList.remove('flex'); });
         document.querySelectorAll('.devtool-tab').forEach(tab => {
             tab.addEventListener('click', () => {
                 const tool = tab.dataset.tool;
-                document.querySelectorAll('.devtool-tab').forEach(t => {
-                    t.className = 'devtool-tab px-3 py-1.5 rounded text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
-                });
-                tab.className = 'devtool-tab px-3 py-1.5 rounded text-xs font-semibold bg-teal-700 text-white';
+                document.querySelectorAll('.devtool-tab').forEach(t => t.className = 'devtool-tab px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-zinc-800');
+                tab.className = 'devtool-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white';
                 document.querySelectorAll('.devtool-pane').forEach(p => p.classList.add('hidden'));
                 const pane = document.getElementById('tool-' + tool);
                 if (pane) pane.classList.remove('hidden');
             });
         });
-        const jsonFormatBtn = document.getElementById('jsonFormatBtn');
-        const jsonMinifyBtn = document.getElementById('jsonMinifyBtn');
+
         const jsonInput = document.getElementById('jsonInput');
         const jsonStatus = document.getElementById('jsonStatus');
-        if (jsonFormatBtn && jsonInput) {
-            jsonFormatBtn.addEventListener('click', () => {
-                try {
-                    const parsed = JSON.parse(jsonInput.value);
-                    jsonInput.value = JSON.stringify(parsed, null, 2);
-                    if (jsonStatus) {
-                        jsonStatus.className = 'text-xs font-medium p-2 rounded border bg-teal-50 text-teal-800 border-teal-200';
-                        jsonStatus.textContent = 'Valid JSON formatted.';
-                        jsonStatus.classList.remove('hidden');
-                    }
-                } catch (e) {
-                    if (jsonStatus) {
-                        jsonStatus.className = 'text-xs font-medium p-2 rounded border bg-red-50 text-red-800 border-red-200';
-                        jsonStatus.textContent = 'Invalid JSON: ' + e.message;
-                        jsonStatus.classList.remove('hidden');
-                    }
-                }
-            });
-        }
-        if (jsonMinifyBtn && jsonInput) {
-            jsonMinifyBtn.addEventListener('click', () => {
-                try {
-                    const parsed = JSON.parse(jsonInput.value);
-                    jsonInput.value = JSON.stringify(parsed);
-                    if (jsonStatus) {
-                        jsonStatus.className = 'text-xs font-medium p-2 rounded border bg-teal-50 text-teal-800 border-teal-200';
-                        jsonStatus.textContent = 'Valid JSON minified.';
-                        jsonStatus.classList.remove('hidden');
-                    }
-                } catch (e) {
-                    if (jsonStatus) {
-                        jsonStatus.className = 'text-xs font-medium p-2 rounded border bg-red-50 text-red-800 border-red-200';
-                        jsonStatus.textContent = 'Invalid JSON: ' + e.message;
-                        jsonStatus.classList.remove('hidden');
-                    }
-                }
-            });
-        }
-        const b64Input = document.getElementById('b64Input');
-        const b64Output = document.getElementById('b64Output');
-        const b64EncodeBtn = document.getElementById('b64EncodeBtn');
-        const b64DecodeBtn = document.getElementById('b64DecodeBtn');
-        if (b64EncodeBtn && b64Input && b64Output) {
-            b64EncodeBtn.addEventListener('click', () => {
-                try { b64Output.value = btoa(unescape(encodeURIComponent(b64Input.value))); }
-                catch (e) { b64Output.value = 'Error: ' + e.message; }
-            });
-        }
-        if (b64DecodeBtn && b64Input && b64Output) {
-            b64DecodeBtn.addEventListener('click', () => {
-                try { b64Output.value = decodeURIComponent(escape(atob(b64Input.value))); }
-                catch (e) { b64Output.value = 'Error: ' + e.message; }
-            });
-        }
-        const urlInput = document.getElementById('urlInput');
-        const urlOutput = document.getElementById('urlOutput');
-        const urlEncodeBtn = document.getElementById('urlEncodeBtn');
-        const urlDecodeBtn = document.getElementById('urlDecodeBtn');
-        if (urlEncodeBtn && urlInput && urlOutput) {
-            urlEncodeBtn.addEventListener('click', () => { urlOutput.value = encodeURIComponent(urlInput.value); });
-        }
-        if (urlDecodeBtn && urlInput && urlOutput) {
-            urlDecodeBtn.addEventListener('click', () => {
-                try { urlOutput.value = decodeURIComponent(urlInput.value); }
-                catch (e) { urlOutput.value = 'Error: ' + e.message; }
-            });
-        }
-        const regexPattern = document.getElementById('regexPattern');
-        const regexFlags = document.getElementById('regexFlags');
-        const regexText = document.getElementById('regexText');
-        const regexTestBtn = document.getElementById('regexTestBtn');
-        const regexOutput = document.getElementById('regexOutput');
-        if (regexTestBtn && regexPattern && regexFlags && regexText && regexOutput) {
-            regexTestBtn.addEventListener('click', () => {
-                try {
-                    const rx = new RegExp(regexPattern.value, regexFlags.value);
-                    const matches = [...regexText.value.matchAll(rx)];
-                    regexOutput.textContent = matches.length
-                        ? matches.map((m, idx) => `#${idx + 1}: "${m[0]}" at index ${m.index}`).join('\n')
-                        : 'No matches found.';
-                } catch (e) {
-                    regexOutput.textContent = 'Invalid Regex: ' + e.message;
-                }
-            });
-        }
-
-        // Core UI & Editor Event Listeners
-        // ==========================================
-        // Language Strip Horizontal Scroll Arrows
-        langScrollLeftBtn.addEventListener('click', () => {
-            langTabsEl.scrollBy({ left: -260, behavior: 'smooth' });
+        document.getElementById('jsonFormatBtn').addEventListener('click', () => {
+            try { jsonInput.value = JSON.stringify(JSON.parse(jsonInput.value), null, 2); jsonStatus.className = 'text-xs font-medium p-2.5 rounded-xl border bg-emerald-50 text-emerald-800 border-emerald-200'; jsonStatus.textContent = 'Valid JSON formatted.'; jsonStatus.classList.remove('hidden'); }
+            catch (e) { jsonStatus.className = 'text-xs font-medium p-2.5 rounded-xl border bg-red-50 text-red-800 border-red-200'; jsonStatus.textContent = 'Invalid JSON: ' + e.message; jsonStatus.classList.remove('hidden'); }
         });
-        langScrollRightBtn.addEventListener('click', () => {
-            langTabsEl.scrollBy({ left: 260, behavior: 'smooth' });
+        document.getElementById('jsonMinifyBtn').addEventListener('click', () => {
+            try { jsonInput.value = JSON.stringify(JSON.parse(jsonInput.value)); jsonStatus.className = 'text-xs font-medium p-2.5 rounded-xl border bg-emerald-50 text-emerald-800 border-emerald-200'; jsonStatus.textContent = 'Valid JSON minified.'; jsonStatus.classList.remove('hidden'); }
+            catch (e) { jsonStatus.className = 'text-xs font-medium p-2.5 rounded-xl border bg-red-50 text-red-800 border-red-200'; jsonStatus.textContent = 'Invalid JSON: ' + e.message; jsonStatus.classList.remove('hidden'); }
         });
-
-        function updateLangScrollButtons() {
-            const maxScroll = langTabsEl.scrollWidth - langTabsEl.clientWidth;
-            langScrollLeftBtn.classList.toggle('opacity-30', langTabsEl.scrollLeft <= 2);
-            langScrollRightBtn.classList.toggle('opacity-30', langTabsEl.scrollLeft >= maxScroll - 2);
-        }
-        langTabsEl.addEventListener('scroll', updateLangScrollButtons);
-        window.addEventListener('resize', updateLangScrollButtons);
+        document.getElementById('b64EncodeBtn').addEventListener('click', () => { try { document.getElementById('b64Output').value = btoa(unescape(encodeURIComponent(document.getElementById('b64Input').value))); } catch (e) { document.getElementById('b64Output').value = 'Error: ' + e.message; } });
+        document.getElementById('b64DecodeBtn').addEventListener('click', () => { try { document.getElementById('b64Output').value = decodeURIComponent(escape(atob(document.getElementById('b64Input').value))); } catch (e) { document.getElementById('b64Output').value = 'Error: ' + e.message; } });
+        document.getElementById('urlEncodeBtn').addEventListener('click', () => { document.getElementById('urlOutput').value = encodeURIComponent(document.getElementById('urlInput').value); });
+        document.getElementById('urlDecodeBtn').addEventListener('click', () => { try { document.getElementById('urlOutput').value = decodeURIComponent(document.getElementById('urlInput').value); } catch (e) { document.getElementById('urlOutput').value = 'Error: ' + e.message; } });
+        document.getElementById('regexTestBtn').addEventListener('click', () => {
+            try {
+                const rx = new RegExp(document.getElementById('regexPattern').value, document.getElementById('regexFlags').value);
+                const matches = [...document.getElementById('regexText').value.matchAll(rx)];
+                document.getElementById('regexOutput').textContent = matches.length ? matches.map((m, i) => `#${i + 1}: "${m[0]}" at index ${m.index}`).join('\n') : 'No matches found.';
+            } catch (e) { document.getElementById('regexOutput').textContent = 'Invalid Regex: ' + e.message; }
+        });
 
         themeToggle.addEventListener('click', () => {
             document.documentElement.classList.toggle('dark');
             localStorage.setItem('codeAcademyEnTheme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
         });
-
+        toggleDrawerBtn.addEventListener('click', () => {
+            drawerCollapsed = !drawerCollapsed;
+            sidebarEl.classList.toggle('lg:w-72', !drawerCollapsed);
+            sidebarEl.classList.toggle('lg:w-0', drawerCollapsed);
+            sidebarEl.classList.toggle('lg:overflow-hidden', drawerCollapsed);
+            sidebarEl.classList.toggle('lg:border-r-0', drawerCollapsed);
+        });
         mobileMenuBtn.addEventListener('click', () => toggleSidebar(true));
         sidebarOverlayEl.addEventListener('click', () => toggleSidebar(false));
-        const closeSidebarBtn = document.getElementById('closeSidebarBtn');
-        if (closeSidebarBtn) {
-            closeSidebarBtn.addEventListener('click', () => toggleSidebar(false));
-        }
+        document.getElementById('closeSidebarBtn').addEventListener('click', () => toggleSidebar(false));
 
         copyCodeBtn.addEventListener('click', () => {
-            const textArea = document.createElement('textarea');
-            textArea.value = lessonCodeEl.textContent;
-            document.body.appendChild(textArea);
-            textArea.select();
+            const ta = document.createElement('textarea');
+            ta.value = lessonCodeEl.textContent;
+            document.body.appendChild(ta);
+            ta.select();
             document.execCommand('copy');
-            document.body.removeChild(textArea);
+            document.body.removeChild(ta);
             showToast('Code copied to clipboard.');
         });
-
         markCompleteBtn.addEventListener('click', () => {
             const lesson = getFlatLessons(currentLang)[currentLessonIdx];
             if (completedLessons.includes(lesson.id)) {
@@ -2691,49 +2430,18 @@ func main() {
             updateCompletionUI(lesson.id);
             renderSidebar();
         });
-
-        prevBtn.addEventListener('click', () => {
-            if (currentLessonIdx > 0) {
-                currentLessonIdx--;
-                renderLesson();
-                renderSidebar();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        });
-
-        nextBtn.addEventListener('click', () => {
-            const flat = getFlatLessons(currentLang);
-            if (currentLessonIdx < flat.length - 1) {
-                currentLessonIdx++;
-                renderLesson();
-                renderSidebar();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        });
-
+        prevBtn.addEventListener('click', () => { if (currentLessonIdx > 0) { currentLessonIdx--; renderLesson(); renderSidebar(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+        nextBtn.addEventListener('click', () => { const flat = getFlatLessons(currentLang); if (currentLessonIdx < flat.length - 1) { currentLessonIdx++; renderLesson(); renderSidebar(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
         tryItBtn.addEventListener('click', openEditor);
         runCodeBtn.addEventListener('click', runEditorCode);
-        resetCodeBtn.addEventListener('click', () => {
-            codeEditorInput.value = getFlatLessons(currentLang)[currentLessonIdx].code;
-            runEditorCode();
-            showToast('Code reset to lesson default.');
-        });
-        toggleLayoutBtn.addEventListener('click', () => {
-            isVerticalLayout = !isVerticalLayout;
-            editorWorkspace.classList.toggle('lg:flex-row', !isVerticalLayout);
-            editorWorkspace.classList.toggle('lg:flex-col', isVerticalLayout);
-        });
-        closeEditorBtn.addEventListener('click', () => {
-            editorModal.classList.add('hidden');
-            editorModal.classList.remove('flex');
-        });
+        resetCodeBtn.addEventListener('click', () => { codeEditorInput.value = getFlatLessons(currentLang)[currentLessonIdx].code; runEditorCode(); showToast('Code reset to lesson default.'); });
+        toggleLayoutBtn.addEventListener('click', () => { isVerticalLayout = !isVerticalLayout; editorWorkspace.classList.toggle('lg:flex-row', !isVerticalLayout); editorWorkspace.classList.toggle('lg:flex-col', isVerticalLayout); });
+        closeEditorBtn.addEventListener('click', () => { editorModal.classList.add('hidden'); editorModal.classList.remove('flex'); });
 
-        // Initialize Application
         initTheme();
         renderLangTabs();
         renderSidebar();
         renderLesson();
-        setTimeout(updateLangScrollButtons, 50);
     </script>
 </body>
 </html>
